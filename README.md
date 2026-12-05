@@ -64,13 +64,20 @@ On Windows, Narrator reads the form labels and checkbox states. It also announce
 
 See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
-On Ubuntu X11, the Orca speech check passed for field names, checkbox states, errors, and copy feedback. The check also verifies that the hidden password stays masked. [Orca test notes](ROADMAP.md#linux-orca-check)
+On Ubuntu, the Orca speech checks passed on X11 and native Wayland. They cover field names, checkbox states, errors, copy feedback, and the masked output. [X11 check](ROADMAP.md#linux-orca-check) · [Wayland check](ROADMAP.md#wayland-and-windows-bundle)
 
 To repeat the Orca check on Ubuntu, use the Linux Qt setup above and run these commands. The script starts its own display, runs Orca with silent audio, and checks its speech log.
 
 ```sh
 sudo apt install --no-install-recommends orca speech-dispatcher dbus-x11 openbox xdotool xauth xvfb
 python -B tests/accessibility/orca_smoke.py
+```
+
+Run these commands as well to check a private Sway Wayland session.
+
+```sh
+sudo apt install --no-install-recommends sway wtype wl-clipboard
+python -B tests/accessibility/orca_smoke.py --backend wayland
 ```
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

@@ -119,4 +119,12 @@ Step 3 adds a strict speech check to the Ubuntu Python 3.14 job. The local Ubunt
 
 All 13 app speech checks passed. Orca spoke the length field, all four character groups and their states, the masked read-only output, the Show password state, and the Generate and Copy buttons. It spoke the invalid length and missing character groups errors, **Password generated**, and **Password copied**. The keyboard paste matched the fixed password. The Linux clipboard suite checked paste from another process after the app exited.
 
-Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. Linux speech tests cover X11 on a virtual display. Wayland speech still needs a live check.
+Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. That round covered Linux speech on a virtual X11 display.
+
+## Wayland and Windows bundle
+
+1. Check Orca with the native Wayland form and keyboard input, and rerun the X11 speech suite.
+2. Build a Windows `.exe` with its runtime files and test a fresh ZIP extract.
+3. Publish the tested Windows ZIP and checksum as a release download.
+
+Step 1 ran Orca 46.1 on Ubuntu 24.04, Sway 1.9, and Qt 6.12.1. All 13 speech checks passed for form labels, states, both input errors, and copy feedback. A separate Wayland client read the expected clipboard text while the app was open. XWayland was disabled in Sway. The app had no `DISPLAY` variable. Orca 46 received a separate virtual X display for its legacy modifier setup. Both X11 and Wayland now run in the Ubuntu speech job.
