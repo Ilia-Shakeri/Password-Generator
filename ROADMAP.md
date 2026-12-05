@@ -145,8 +145,10 @@ Step 1 passed the hash, extract, launch, and close checks on Windows 11 and a fr
 
 Step 2 added SHA-256 signing and an RFC 3161 timestamp before packaging. SignTool verified a timestamped Microsoft binary, then signed the staged launcher with a temporary test key. Verification rejected that untrusted certificate and kept the previous ZIP. The test key was removed. The local build and launch check passed, along with all seven core tests and all nine bundled Qt tests. Version tags now build and test the bundle. Public release assets use the signed build and its signature check.
 
-Step 3 needs a publicly trusted publisher signing key and a fresh Windows 11 browser and desktop test. The current release is still v1.0.0 and unsigned. No SmartScreen result is recorded for a signed download. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+Step 3 needs a publicly trusted publisher signing key and a fresh Windows 11 browser and desktop test. The current public release is v1.0.0 and unsigned. The signed SmartScreen check waits for a signer. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
 The public download check also runs on a fresh hosted Windows 11 Arm machine, where Windows runs the x64 launcher under emulation. The first guest run opened and closed the app. A locked Qt DLL blocked test cleanup. The cleanup now retries brief file locks. The local test passed with two simulated locks. The hosted jobs use a scripted download and launch. The SmartScreen check uses Edge and File Explorer. [First guest run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47519938171)
+
+The rerun passed on Windows Server 2025 x64, build 26100.33828, and Windows 11 Enterprise Arm, build 26200.9974. Both guests verified the public ZIP checksum and opened and closed the launcher from a fresh extract. Both reported `NotSigned`. The full test matrix passed on the same commit. [Download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216402) · [Test run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216094)
 
 Code and build review **98/100 (9.8/10)**. The public signing and first-launch checks are still open.
