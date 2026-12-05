@@ -78,3 +78,11 @@ Tested Windows Narrator on Windows 11 build 26200 with Python 3.14.5 and Tk 8.6.
 This test covers Narrator with Tk 8.6.15. Tk 9.1 adds screen-reader hooks. That runtime and other screen readers still need a live check. [Tk 9.1 release notes](https://www.tcl-lang.org/software/tcltk/9.1.html)
 
 Follow-up score **96/100 (9.6/10)**. Generator 35/35, desktop 27/30, tests 24/25, docs 10/10. The desktop score reflects the Narrator failure. The Linux test score still reflects use of a virtual display.
+
+## Windows Narrator fix steps
+
+1. Share length parsing, defaults, and group labels between desktop forms. Test the rules and the Tk form.
+2. Give Windows a form that exposes field names, roles, and states through Windows UI Automation. Keep the launch filename and test the main flow and the real clipboard.
+3. Send status messages through Windows UI Automation. Use Narrator Speech recap to check names, errors, and copy feedback on the running app.
+
+Step 1 moves the shared rules to `password_generator.py`. Core tests check the range, extra spaces, leading zeroes, other numeral forms, and oversized input.

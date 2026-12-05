@@ -5,7 +5,8 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 
-from password_generator_app import DEFAULT_LENGTH, PasswordGeneratorApp, main
+from password_generator import DEFAULT_LENGTH
+from password_generator_app import PasswordGeneratorApp, main
 
 
 class DesktopTests(unittest.TestCase):

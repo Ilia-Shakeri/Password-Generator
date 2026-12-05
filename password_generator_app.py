@@ -4,15 +4,7 @@ import subprocess
 import tkinter as tk
 from tkinter import ttk
 
-from password_generator import MAX_LENGTH, MIN_LENGTH, generate_password
-
-DEFAULT_LENGTH = 20
-GROUPS = (
-    ("lowercase", "Lowercase"),
-    ("uppercase", "Uppercase"),
-    ("digits", "Digits"),
-    ("symbols", "Symbols"),
-)
+from password_generator import DEFAULT_LENGTH, GROUPS, MAX_LENGTH, MIN_LENGTH, generate_password, parse_length
 
 
 class PasswordGeneratorApp:
@@ -97,12 +89,10 @@ class PasswordGeneratorApp:
         self.show_password.set(False)
         self._toggle_visibility()
 
-        length_text = self.length.get().strip().lstrip("0")
-        length = 0
-        if len(length_text) <= len(str(MAX_LENGTH)) and length_text.isascii() and length_text.isdecimal():
-            length = int(length_text)
-        if not MIN_LENGTH <= length <= MAX_LENGTH:
-            self.status.set(f"Enter a whole number from {MIN_LENGTH} to {MAX_LENGTH}.")
+        try:
+            length = parse_length(self.length.get())
+        except ValueError as error:
+            self.status.set(str(error))
             self.length_input.focus_set()
             return
 

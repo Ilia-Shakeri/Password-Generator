@@ -3,10 +3,21 @@ import string
 import unittest
 from unittest.mock import patch
 
-from password_generator import MAX_LENGTH, MIN_LENGTH, generate_password
+from password_generator import MAX_LENGTH, MIN_LENGTH, generate_password, parse_length
 
 
 class PasswordGeneratorTests(unittest.TestCase):
+    def test_parse_length_accepts_whole_numbers_in_range(self):
+        for text, expected in (("1", 1), (" 00020 ", 20), ("100", 100)):
+            with self.subTest(text=text):
+                self.assertEqual(parse_length(text), expected)
+
+    def test_parse_length_rejects_bad_or_oversized_input(self):
+        for text in ("", " ", "0", "-1", "1.0", "1e2", "101", "１", "9" * 5000):
+            with self.subTest(text=text[:12]):
+                with self.assertRaisesRegex(ValueError, "whole number from 1 to 100"):
+                    parse_length(text)
+
     def test_every_nonempty_group_combination(self):
         groups = {
             "lowercase": string.ascii_lowercase,
