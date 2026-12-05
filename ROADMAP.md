@@ -48,3 +48,11 @@ Score before fixes **88/100 (8.8/10)**. Generator 35/35, desktop 24/30, tests 19
 - [Clipboard tests]: Checks used stub calls. Cross-process paste still needed proof.
 
 The hidden output now points to the Copy button. Out-of-range input returns focus to the length field. A separate suite tests real clipboard reads and keeps hidden Copy and Cut from changing the clipboard.
+
+## Final score
+
+**97/100 (9.7/10)**. Generator 35/35, desktop 28/30, tests 24/25, docs 10/10.
+
+All 19 tests passed on each of the four hosted jobs for `bfbf174`. This covers Windows and Ubuntu on Python 3.11 and 3.14, with a second process reading the clipboard. [Hosted run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47490311871)
+
+The desktop score reflects the X11 clipboard limit after close and the lack of screen-reader checks. The test score reflects use of a virtual display for Linux desktop and clipboard checks. The run covers clipboard reads while the app is open.

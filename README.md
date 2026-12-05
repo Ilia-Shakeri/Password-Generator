@@ -21,6 +21,8 @@ python "Password Generator.py"
 
 The app uses Python's `secrets` module. Passwords are made on your device and the app does not save them to disk.
 
+On X11 desktops without a clipboard manager, paste before closing the app. [X11 clipboard spec](https://specifications.freedesktop.org/clipboard/latest/)
+
 ## Test
 
 Run both commands from the project folder. Desktop checks need a display.
