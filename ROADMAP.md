@@ -35,3 +35,4 @@ Baseline score **30/100 (3/10)**. Generator 8/35, desktop 17/30, tests 0/25, doc
 
 1. Original script compiled. Clean launch failed as recorded in the baseline.
 2. Five core tests cover all 15 group combinations, range and type checks, missing groups, and rejection of incomplete draws. The original Generate action uses the new core.
+3. Desktop checks cover launch, bad lengths, group rules, mask state, keyboard generation, clipboard calls, and error recovery. The app opens on Windows with Python and Tk alone.

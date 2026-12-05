@@ -1,24 +1,33 @@
-# Password Generator  
+# Password Generator
 
-A user-friendly Python application for generating strong and secure passwords using a graphical user interface.  
-![Screenshot from 2025-01-23 18-19-57](https://github.com/user-attachments/assets/95ed9405-9239-4b38-bdb0-e2d7f91145df)
+A small desktop app for making passwords. It uses Python and Tkinter. Setup needs no packages from pip.
 
-See the [upgrade map](ROADMAP.md) for the baseline review and planned checks.
+## Run
 
-## Features  
-- Uses Python's `secrets` module to generate passwords from the chosen groups. Every picked group appears in the result. Use 1 to 100 characters and allow at least one slot per group.
-- Interactive GUI built using Tkinter.  
-- Includes a "Copy to Clipboard" button for easy usage.  
-- Implements best practices for password creation.  
+Use Python 3.11 or newer with Tkinter. Run `python -m tkinter` to check that Python can open a Tk window. On Debian or Ubuntu, install `python3-tk` if Tkinter is missing.
 
-## Technologies Used  
-- Python  
-- Tkinter (for GUI)  
+```sh
+git clone https://github.com/Ilia-Shakeri/Password-Generator.git
+cd Password-Generator
+python "Password Generator.py"
+```
 
-## Usage  
-1. Clone the repository:  
-   ```bash  
-   pip install tk
-   git clone https://github.com/Ilia-Shakeri/password-generator.git  
-   cd password-generator
-   python password-generator.py
+## Use
+
+1. Pick a length from 1 to 100 and choose the character groups you need. The app starts with 20 characters and all four groups selected.
+2. Click **Generate**, or press Enter in the length field. Each picked group needs at least one slot and appears at least once.
+3. Use **Show password** to see the result. Each new result starts hidden.
+4. Click **Copy to Clipboard** to paste the password where you need it. The clipboard and its history are managed by your system.
+
+The app uses Python's `secrets` module. Passwords are made on your device and the app does not save them to disk.
+
+## Test
+
+Run both commands from the project folder. Desktop checks need a display.
+
+```sh
+python -B -m unittest discover -s tests -v
+python -B -m unittest discover -s tests/desktop -v
+```
+
+See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
