@@ -134,3 +134,11 @@ Step 2 adds a 4 KB Windows x64 launcher with the official Python 3.14.10 embedda
 Step 3 built and published the v1.0.0 Windows ZIP after all nine bundled Qt tests and the launch check passed. The public ZIP matched its SHA-256 checksum. It opened in 2.3 seconds from a fresh extract on the Windows 11 test machine and closed cleanly. All four jobs on the tagged commit also passed. [Windows release](https://github.com/Ilia-Shakeri/Password-Generator/releases/tag/v1.0.0) · [Release run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47518617790) · [Test run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47518617865)
 
 Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. The Wayland speech check uses Sway and the Windows x64 launcher is unsigned. The Linux screen-reader runs use virtual displays.
+
+## Windows signing and SmartScreen
+
+1. Fetch and check the current Windows release on a fresh hosted runner.
+2. Sign the launcher before it is packed. Require a valid timestamped signature on release copies.
+3. Download the signed ZIP in Edge from a fresh Windows 11 guest. Record the download and launch warnings separately.
+
+The public v1.0.0 ZIP passed the local hash, extract, launch, and close checks. Its launcher reported `NotSigned`. The same ZIP was blocked by `-RequireSignature` before launch. The [Windows download check](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml) repeats those checks on a fresh Windows Server runner. A Windows 11 desktop with SmartScreen on is needed for the warning check.

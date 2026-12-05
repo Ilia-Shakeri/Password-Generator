@@ -1,5 +1,6 @@
 param(
-    [string]$Archive = (Join-Path $PSScriptRoot '..\dist\Password-Generator-Windows-x64.zip')
+    [string]$Archive = (Join-Path $PSScriptRoot '..\dist\Password-Generator-Windows-x64.zip'),
+    [switch]$RequireSignature
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,6 +27,12 @@ try {
         !(Get-ChildItem -LiteralPath $runtime -Filter 'Qt6Core.dll' -Recurse) -or
         !(Get-ChildItem -LiteralPath $runtime -Filter 'python3*.dll')) {
         throw 'The ZIP is missing the executable, runtime, or notices.'
+    }
+
+    $signature = Get-AuthenticodeSignature -LiteralPath $binary
+    Write-Output "Launcher signature: $($signature.Status)."
+    if ($RequireSignature -and ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate)) {
+        throw 'The launcher needs a trusted, timestamped Authenticode signature.'
     }
 
     $launch = New-Object System.Diagnostics.ProcessStartInfo
