@@ -56,7 +56,7 @@ python -B -m unittest discover -s tests/desktop -v
 
 On Linux and Windows, also run `python -B -m unittest discover -s tests/qt -v` after installing the Qt package. Install `python3-tk` on Ubuntu to run the Tk checks.
 
-On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits.
+On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. The hosted workflow runs the core, Tk, and Qt suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits. [Hosted tests](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml)
 
 ## Screen reader
 
@@ -64,6 +64,13 @@ On Windows, Narrator reads the form labels and checkbox states. It also announce
 
 See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
-On Linux, the Qt form exposes labels, checkbox states, and status messages to Orca through AT-SPI. [Orca test notes](ROADMAP.md#linux-orca-fix-steps)
+On Ubuntu X11, the Orca speech check passed for field names, checkbox states, errors, and copy feedback. The check also verifies that the hidden password stays masked. [Orca test notes](ROADMAP.md#linux-orca-check)
+
+To repeat the Orca check on Ubuntu, use the Linux Qt setup above and run these commands. The script starts its own display, runs Orca with silent audio, and checks its speech log.
+
+```sh
+sudo apt install --no-install-recommends orca speech-dispatcher dbus-x11 openbox xdotool xauth xvfb
+python -B tests/accessibility/orca_smoke.py
+```
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

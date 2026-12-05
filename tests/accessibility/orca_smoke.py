@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager
+from itertools import cycle
 import os
 from pathlib import Path
 import runpy
@@ -85,7 +86,12 @@ def heard(path, phrase, timeout):
 
 def fixture():
     sys.path.insert(0, str(ROOT))
-    with patch("password_generator.generate_password", return_value=FIXTURE):
+    characters = cycle(FIXTURE)
+
+    def choose(alphabet):
+        return next(char for char in characters if char in alphabet)
+
+    with patch("password_generator.secrets.choice", side_effect=choose):
         runpy.run_path(str(ROOT / "Password Generator.py"), run_name="__main__")
 
 
@@ -109,6 +115,12 @@ def drive_app(service_log):
         time.sleep(0.5)
         if run("xclip", "-selection", "clipboard", "-out") != FIXTURE:
             raise RuntimeError("The keyboard copy did not reach the test clipboard.")
+        keys("Alt+p")
+        for _ in range(4):
+            keys("Tab", "space")
+            time.sleep(0.3)
+        keys("Alt+p", "Return")
+        time.sleep(0.5)
 
 
 def check_speech(speech_log):
@@ -121,9 +133,15 @@ def check_speech(speech_log):
         ("group label", "Lowercase check box checked"),
         ("length error", "Enter a whole number from 1 to 100"),
         ("generation feedback", "Password generated"),
-        ("output label", "Generated password"),
+        ("uppercase label and state", "Uppercase check box checked"),
+        ("digits label and state", "Digits check box checked"),
+        ("symbols label and state", "Symbols check box checked"),
+        ("output label and mask", "Generated password read only password text"),
+        ("show password label and state", "Show password check box not checked"),
+        ("generate label", "Generate push button"),
         ("copy label", "Copy to Clipboard"),
         ("copy feedback", "Password copied"),
+        ("missing groups error", "Pick at least one character group"),
     )
     results = {}
     start = 0
@@ -139,6 +157,7 @@ def smoke(baseline):
     with tempfile.TemporaryDirectory(prefix="password-orca-") as folder:
         work = Path(folder)
         os.environ["LC_ALL"] = "C.UTF-8"
+        os.environ["QT_QPA_PLATFORM"] = "xcb"
         os.environ["XDG_CONFIG_HOME"] = str(work / "config")
         os.environ["XDG_CACHE_HOME"] = str(work / "cache")
         runtime = work / "runtime"

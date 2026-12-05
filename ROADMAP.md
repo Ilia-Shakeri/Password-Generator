@@ -109,6 +109,14 @@ Final review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24
 2. Fix missing labels and spoken status messages through AT-SPI. Keep X11 copy after close and check the Windows form for regressions.
 3. Run the full speech check in strict mode and keep it as a hosted regression check.
 
-Step 1 ran Orca 46.1 on Ubuntu 24.04 with Python 3.12.3, Tk 8.6, a private X11 display, and Speech Dispatcher set to silent audio. Orca spoke the GTK control label. It missed all seven app checks for labels, validation, and feedback. The keyboard copy still reached the test clipboard. Run `python3 -B tests/accessibility/orca_smoke.py --baseline` to report these gaps on the Tk build.
+Step 1 ran Orca 46.1 on Ubuntu 24.04 with Python 3.12.3, Tk 8.6, a private X11 display, and Speech Dispatcher set to silent audio. Orca spoke the GTK control label. It missed all seven app checks for labels, validation, and feedback. The keyboard copy still reached the test clipboard. Run `python3 -B tests/accessibility/orca_smoke.py --baseline` on `7a04eb6` to reproduce that run.
 
 Step 2 runs the Qt form on Linux and Windows. Orca 46.1 with Qt 6.12.1 passed all seven speech checks, including the invalid length and copy message. All nine Qt form tests passed on both systems. Four Linux clipboard tests passed, including paste after the Qt source process exited. Windows kept the same launch command and setup file.
+
+## Linux Orca check
+
+Step 3 adds a strict speech check to the Ubuntu Python 3.14 job. The local Ubuntu 24.04 test used Orca 46.1, Python 3.12.3, Qt 6.12.1, and an isolated X11 display. Orca's own log captured the speech sent to a silent Speech Dispatcher. The test drove the normal launcher with a fixed test password.
+
+All 13 app speech checks passed. Orca spoke the length field, all four character groups and their states, the masked read-only output, the Show password state, and the Generate and Copy buttons. It spoke the invalid length and missing character groups errors, **Password generated**, and **Password copied**. The keyboard paste matched the fixed password. The Linux clipboard suite checked paste from another process after the app exited.
+
+Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. Linux speech tests cover X11 on a virtual display. Wayland speech still needs a live check.
