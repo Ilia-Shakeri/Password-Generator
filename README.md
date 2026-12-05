@@ -30,4 +30,6 @@ python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests/desktop -v
 ```
 
+On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14.
+
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
