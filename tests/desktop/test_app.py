@@ -74,6 +74,13 @@ class DesktopTests(unittest.TestCase):
         self.window.update()
         self.assertEqual(len(self.app.password.get()), DEFAULT_LENGTH)
 
+        self.app.length.set("101")
+        self.app.generate_button.focus_force()
+        self.window.update()
+        self.app.generate_button.invoke()
+        self.window.update()
+        self.assertEqual(self.window.focus_get(), self.app.length_input)
+
     def test_copy_only_accepts_a_generated_result(self):
         with patch.object(self.window, "clipboard_clear") as clear, patch.object(
             self.window, "clipboard_append"
@@ -101,6 +108,19 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("Clipboard unavailable", self.app.status.get())
         self.assertTrue(self.app.copy_button.instate(["!disabled"]))
         self.assertEqual(len(self.app.password.get()), DEFAULT_LENGTH)
+
+    def test_revealed_selection_copy_uses_the_selected_text(self):
+        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+            self.app.generate_button.invoke()
+        self.app.show_password.set(True)
+        self.app._toggle_visibility()
+        self.app.output.selection_range(1, 3)
+        with patch.object(self.window, "clipboard_clear"), patch.object(
+            self.window, "clipboard_append"
+        ) as append:
+            self.app.output.event_generate("<<Copy>>")
+        append.assert_called_once_with("Z0")
+        self.assertEqual(self.app.status.get(), "Selected text copied.")
 
     def test_random_source_failure_clears_the_result(self):
         self.app.generate_button.invoke()

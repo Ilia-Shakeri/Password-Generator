@@ -37,3 +37,9 @@ jobs:
       - name: Run desktop tests on Windows
         if: runner.os == 'Windows'
         run: python -B -m unittest discover -s tests/desktop -v
+      - name: Check the system clipboard on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python -B -m unittest discover -s tests/clipboard -v
+      - name: Check the system clipboard on Windows
+        if: runner.os == 'Windows'
+        run: python -B -m unittest discover -s tests/clipboard -v

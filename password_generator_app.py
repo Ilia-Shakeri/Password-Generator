@@ -51,6 +51,8 @@ class PasswordGeneratorApp:
             panel, textvariable=self.password, state="readonly", show="*", exportselection=False,
         )
         self.output.grid(row=3, columnspan=2, pady=(4, 8), sticky="ew")
+        self.output.bind("<<Copy>>", self._copy_from_output)
+        self.output.bind("<<Cut>>", lambda _event: "break")
         ttk.Checkbutton(
             panel, text="Show password", variable=self.show_password, command=self._toggle_visibility,
         ).grid(row=4, columnspan=2, pady=(0, 12), sticky="w")
@@ -77,6 +79,16 @@ class PasswordGeneratorApp:
     def _toggle_visibility(self):
         self.output.configure(show="" if self.show_password.get() else "*")
 
+    def _copy_from_output(self, _event):
+        if self.show_password.get():
+            if self.output.selection_present():
+                start = self.output.index("sel.first")
+                end = self.output.index("sel.last")
+                self._copy_text(self.password.get()[start:end], "Selected text copied.")
+        elif self.password.get():
+            self.status.set("Use Copy to Clipboard for the password.")
+        return "break"
+
     def generate(self):
         self.password.set("")
         self.copy_button.state(["disabled"])
@@ -84,16 +96,17 @@ class PasswordGeneratorApp:
         self._toggle_visibility()
 
         length_text = self.length.get().strip().lstrip("0")
-        if len(length_text) > len(str(MAX_LENGTH)) or not (
-            length_text.isascii() and length_text.isdecimal()
-        ):
+        length = 0
+        if len(length_text) <= len(str(MAX_LENGTH)) and length_text.isascii() and length_text.isdecimal():
+            length = int(length_text)
+        if not MIN_LENGTH <= length <= MAX_LENGTH:
             self.status.set(f"Enter a whole number from {MIN_LENGTH} to {MAX_LENGTH}.")
             self.length_input.focus_set()
             return
 
         options = {key: enabled.get() for key, enabled in self.groups.items()}
         try:
-            password = generate_password(int(length_text), **options)
+            password = generate_password(length, **options)
         except ValueError as error:
             self.status.set(str(error))
             return
@@ -106,16 +119,18 @@ class PasswordGeneratorApp:
         self.status.set("Password generated.")
 
     def copy(self):
-        password = self.password.get()
-        if not password:
+        self._copy_text(self.password.get(), "Password copied.")
+
+    def _copy_text(self, text: str, success_message: str):
+        if not text:
             return
         try:
             self.window.clipboard_clear()
-            self.window.clipboard_append(password)
+            self.window.clipboard_append(text)
         except tk.TclError:
             self.status.set("Clipboard unavailable. Try again.")
             return
-        self.status.set("Password copied.")
+        self.status.set(success_message)
 
 
 def main():

@@ -36,4 +36,15 @@ Baseline score **30/100 (3/10)**. Generator 8/35, desktop 17/30, tests 0/25, doc
 1. Original script compiled. Clean launch failed as recorded in the baseline.
 2. Five core tests cover all 15 group combinations, range and type checks, missing groups, and rejection of incomplete draws. The original Generate action uses the new core.
 3. Desktop checks cover launch, bad lengths, group rules, mask state, keyboard generation, clipboard calls, and error recovery. The app opens on Windows with Python and Tk alone.
-4. The test workflow runs both suites on Windows and Ubuntu, with Python 3.11 and 3.14 on each. The Windows local run passed 16 tests. Hosted runs are listed in [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml).
+4. All four [hosted jobs](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47489969211) passed on Windows and Ubuntu with Python 3.11 and 3.14. The local Windows run passed 16 tests.
+5. The local Windows run passed 17 tests and opened and closed the original script from a different working folder. The real clipboard suite runs on the hosted test desktops.
+
+## Review pass
+
+Score before fixes **88/100 (8.8/10)**. Generator 35/35, desktop 24/30, tests 19/25, docs 10/10.
+
+- [Output field]: Copy from hidden output wrote stars. Paste gave junk.
+- [Length field]: Out-of-range input could leave focus off the field. Repair took extra steps.
+- [Clipboard tests]: Checks used stub calls. Cross-process paste still needed proof.
+
+The hidden output now points to the Copy button. Out-of-range input returns focus to the length field. A separate suite tests real clipboard reads and keeps hidden Copy and Cut from changing the clipboard.

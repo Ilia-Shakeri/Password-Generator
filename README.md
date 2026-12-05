@@ -17,7 +17,7 @@ python "Password Generator.py"
 1. Pick a length from 1 to 100 and choose the character groups you need. The app starts with 20 characters and all four groups selected.
 2. Click **Generate**, or press Enter in the length field. Each picked group needs at least one slot and appears at least once.
 3. Use **Show password** to see the result. Each new result starts hidden.
-4. Click **Copy to Clipboard** to paste the password where you need it. The clipboard and its history are managed by your system.
+4. Click **Copy to Clipboard** to paste the full password where you need it. To copy just part of it, reveal it and select the text. Your system manages the clipboard and its history.
 
 The app uses Python's `secrets` module. Passwords are made on your device and the app does not save them to disk.
 
@@ -30,6 +30,6 @@ python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests/desktop -v
 ```
 
-On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14.
+On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents.
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
