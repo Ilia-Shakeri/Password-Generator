@@ -113,3 +113,29 @@ class WindowsAppTests(unittest.TestCase):
             self.window.copy_button.click()
         self.assertEqual(self.window.status.text(), "Clipboard unavailable. Try again.")
         self.assertTrue(self.window.copy_button.isEnabled())
+
+    def test_status_announces_errors_and_each_copy_without_the_password(self):
+        sent = []
+
+        def capture(event):
+            sent.append((event.object(), event.message(), event.politeness()))
+
+        with patch("password_generator_windows.QAccessible.updateAccessibility", side_effect=capture), patch(
+            "password_generator_windows.generate_password", return_value="aZ0!"
+        ), patch.object(self.window, "_write_clipboard", side_effect=(True, True, False)):
+            self.window.length_input.setText("101")
+            self.window.generate_button.click()
+            self.window.length_input.setText("20")
+            self.window.generate_button.click()
+            for _ in range(3):
+                self.window.copy_button.click()
+
+        polite = QAccessible.AnnouncementPoliteness.Polite
+        assertive = QAccessible.AnnouncementPoliteness.Assertive
+        self.assertEqual(sent, [
+            (self.window.status, "Enter a whole number from 1 to 100.", assertive),
+            (self.window.status, "Password generated.", polite),
+            (self.window.status, "Password copied.", polite),
+            (self.window.status, "Password copied.", polite),
+            (self.window.status, "Clipboard unavailable. Try again.", assertive),
+        ])

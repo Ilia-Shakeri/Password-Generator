@@ -49,8 +49,8 @@ On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop com
 
 ## Screen reader
 
-The Windows form exposes field names, checkbox states, and button roles through Windows UI Automation. The Windows form tests check these control properties.
+On Windows, Narrator reads the form labels and checkbox states. It also announces validation errors, generation, and copy feedback. Each new password starts hidden. The hidden text sent to assistive tools contains mask marks alone.
 
-See the [screen-reader test notes](ROADMAP.md#screen-reader-test) for the test setup and steps.
+See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

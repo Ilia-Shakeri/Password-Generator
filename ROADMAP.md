@@ -88,3 +88,17 @@ Follow-up score **96/100 (9.6/10)**. Generator 35/35, desktop 27/30, tests 24/25
 Step 1 moves the shared rules to `password_generator.py`. Core tests check the range, extra spaces, leading zeroes, other numeral forms, and oversized input. All 21 local tests passed.
 
 Step 2 adds a Windows form using Qt Widgets through the `PySide6-Essentials` package. The normal launch script opened and closed it on Windows. Windows UI Automation exposed the two fields, all five checkboxes, and both buttons by name. All 28 local tests passed. The hosted clipboard suite checks paste from this form after the source process exits.
+
+Both Windows jobs passed the form tests and the post-exit clipboard test on Python 3.11 and 3.14. [Shared-rule checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47492451774) · [Windows form checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47492792842)
+
+Step 3 sends the text of each status to Windows UI Automation. Errors use assertive speech. Success messages use polite speech. Notifications carry short status messages, and the hidden field exposes mask marks. All 29 local tests passed, including an event check for two copies in a row and a failed clipboard write.
+
+## Windows Narrator check
+
+Tested Windows Narrator on Windows 11 build 26200 with Python 3.14.5 and Qt 6.12.1. The app used a fixed test password and stubbed clipboard writes. The hosted Windows tests read real clipboard text from a separate process.
+
+1. Start Narrator and open the Windows form. Use Tab or Alt+P to reach the length field. Speech recap showed **Password length**, the value **20**, and **Lowercase check box checked**.
+2. Enter `101` and press Enter. Narrator said **Enter a whole number from 1 to 100**. Enter `20` and press Enter. Narrator said **Password generated**.
+3. Use **Copy to Clipboard**. Narrator named the button and said **Password copied**. Move back through the form. Narrator named **Show password** as unchecked and **Generated password** as read-only. It read mask marks for the result. [Narrator keys](https://support.microsoft.com/en-gb/accessibility/windows/narrator/appendix-b-narrator-keyboard-commands-and-touch-gestures)
+
+Final review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. The live speech check covers Windows Narrator on the stated build. Hosted Linux uses a virtual display.

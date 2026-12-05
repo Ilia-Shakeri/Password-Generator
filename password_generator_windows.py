@@ -1,7 +1,7 @@
 """Windows desktop form with controls exposed through UI Automation."""
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QKeySequence
+from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -28,6 +29,19 @@ class PasswordOutput(QLineEdit):
             event.accept()
             return
         super().keyPressEvent(event)
+
+    def contextMenuEvent(self, event):
+        menu = QMenu(self)
+        copy_action = menu.addAction("Copy")
+        copy_action.setEnabled(self.hasSelectedText() and self.echoMode() == QLineEdit.EchoMode.Normal)
+        select_all_action = menu.addAction("Select All")
+        select_all_action.setEnabled(bool(self.text()))
+        chosen = menu.exec(event.globalPos())
+        if chosen == copy_action:
+            self.copy_requested.emit()
+        elif chosen == select_all_action:
+            self.selectAll()
+        menu.deleteLater()
 
 
 class WindowsPasswordGenerator(QWidget):
@@ -90,8 +104,12 @@ class WindowsPasswordGenerator(QWidget):
         panel.addWidget(self.status)
         self.length_input.setFocus()
 
-    def _set_status(self, message: str):
+    def _set_status(self, message: str, *, is_error: bool = False):
         self.status.setText(message)
+        announcement = QAccessibleAnnouncementEvent(self.status, message)
+        if is_error:
+            announcement.setPoliteness(QAccessible.AnnouncementPoliteness.Assertive)
+        QAccessible.updateAccessibility(announcement)
 
     def _update_output(self):
         if self.show_password.isChecked():
@@ -111,17 +129,17 @@ class WindowsPasswordGenerator(QWidget):
             length = parse_length(self.length_input.text())
         except ValueError as error:
             self.length_input.setFocus()
-            self._set_status(str(error))
+            self._set_status(str(error), is_error=True)
             return
 
         try:
             options = {key: checkbox.isChecked() for key, checkbox in self.groups.items()}
             self._password = generate_password(length, **options)
         except ValueError as error:
-            self._set_status(str(error))
+            self._set_status(str(error), is_error=True)
             return
         except (OSError, NotImplementedError):
-            self._set_status("Secure random source unavailable. Try again.")
+            self._set_status("Secure random source unavailable. Try again.", is_error=True)
             return
 
         self._update_output()
@@ -149,7 +167,7 @@ class WindowsPasswordGenerator(QWidget):
         if self._write_clipboard(text):
             self._set_status(success_message)
         else:
-            self._set_status("Clipboard unavailable. Try again.")
+            self._set_status("Clipboard unavailable. Try again.", is_error=True)
 
 
 def main():
