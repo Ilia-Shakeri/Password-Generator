@@ -1,16 +1,9 @@
 name: Windows download check
 
 on:
+  push:
+    paths: ['Password Generator.exe']
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Public release tag
-        required: true
-        default: v1.0.0
-      require_signed:
-        description: Require a trusted, timestamped launcher
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -22,24 +15,22 @@ jobs:
       matrix:
         runner: [windows-2025, windows-11-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check the public ZIP on a fresh runner
+      - name: Check the public executable on a fresh runner
         shell: pwsh
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
-          REQUIRE_SIGNED: ${{ inputs.require_signed }}
         run: |
           $ErrorActionPreference = 'Stop'
           $ProgressPreference = 'SilentlyContinue'
-          if ($env:RELEASE_TAG -cnotmatch '^v[0-9][0-9A-Za-z.+-]*$') { throw 'Enter a version tag such as v1.0.0.' }
-          $zip = Join-Path $env:RUNNER_TEMP 'Password-Generator-Windows-x64.zip'
-          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/Password-Generator-Windows-x64.zip"
-          Invoke-WebRequest "$url.sha256" -OutFile "$zip.sha256" -TimeoutSec 30
-          Invoke-WebRequest $url -OutFile $zip -TimeoutSec 180
+          $exe = Join-Path $env:RUNNER_TEMP 'Password Generator.exe'
+          $url = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/Password%20Generator.exe"
+          Invoke-WebRequest $url -OutFile $exe -TimeoutSec 180
+          if ((Get-FileHash -LiteralPath $exe).Hash -ne (Get-FileHash -LiteralPath 'Password Generator.exe').Hash) {
+            throw 'The download does not match the executable in this commit.'
+          }
           $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
           Write-Output "$env:RUNNER_OS $env:RUNNER_ARCH, $($os.EditionID), build $($os.CurrentBuild).$($os.UBR)."
-          ./scripts/test_windows_bundle.ps1 -Archive $zip -RequireSignature:($env:REQUIRE_SIGNED -eq 'true')
+          ./scripts/test_windows_bundle.ps1 -Executable $exe

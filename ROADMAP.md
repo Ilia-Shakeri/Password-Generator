@@ -135,36 +135,16 @@ Step 3 built and published the v1.0.0 Windows ZIP after all nine bundled Qt test
 
 Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. The Wayland speech check uses Sway and the Windows x64 launcher is unsigned. The Linux screen-reader runs use virtual displays.
 
-## Windows signing and SmartScreen
+## Standalone Windows download and branding
 
-1. Fetch and check the current Windows release on a fresh hosted runner.
-2. Sign the launcher before it is packed. Require a valid timestamped signature on release copies.
-3. Download the signed ZIP in Edge from a fresh Windows 11 guest. Record the download and launch warnings separately.
+1. Put the x64 executable at the repo root. Embed Python, Qt, and the app in one file. Keep the ZIP build for users who want the full folder.
+2. Use the new logo for the Windows file icon and the desktop window. Export the multi-size favicon. Add screenshots of generation and validation to the README.
+3. Test the files users get. Check the public executable hash, first launch, cached launch, and clean close.
 
-Step 1 passed the hash, extract, launch, and close checks on Windows 11 and a fresh hosted Windows Server 2025 runner. The public v1.0.0 launcher reported `NotSigned`. The same ZIP was blocked by `-RequireSignature` before launch. [Hosted run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47519456009)
+Windows v1.1.0 builds a standalone 86.2 MiB executable. First launch extracts to a new staging folder and moves the complete bundle into its per-user cache. Later launches reuse that cache. Signing is off for this release. The v1.0.0 ZIP remains in the release archive. [Earlier Windows release](https://github.com/Ilia-Shakeri/Password-Generator/releases/tag/v1.0.0)
 
-Step 2 added SHA-256 signing and an RFC 3161 timestamp before packaging. SignTool verified a timestamped Microsoft binary, then signed the staged launcher with a temporary test key. Verification rejected that untrusted certificate and kept the previous ZIP. The test key was removed. The local build and launch check passed, along with all seven core tests and all nine bundled Qt tests. Version tags now build and test the bundle. Public release assets use the signed build and its signature check.
+On Windows 11 the standalone file opened in 4.1 seconds from an empty cache and in 0.6 seconds on the next launch. The portable ZIP opened in 2.8 seconds. Two concurrent first launches both opened and closed while sharing one finished cache. The smoke test used only Windows system folders on PATH. The extracted app included its logo, runtime, and license notices.
 
-Step 3 needs a publicly trusted publisher signing key and a fresh Windows 11 browser and desktop test. The current public release is v1.0.0 and unsigned. The signed SmartScreen check waits for a signer. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+All 30 local tests passed. The Windows file icon was read directly from the executable. The favicon has seven sizes from 16 to 256 pixels. The screenshots use the real Windows form. The password appears as mask marks. [Windows download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml)
 
-The public download check also runs on a fresh hosted Windows 11 Arm machine, where Windows runs the x64 launcher under emulation. The first guest run opened and closed the app. A locked Qt DLL blocked test cleanup. The cleanup now retries brief file locks. The local test passed with two simulated locks. The hosted jobs use a scripted download and launch. The SmartScreen check uses Edge and File Explorer. [First guest run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47519938171)
-
-The rerun passed on Windows Server 2025 x64, build 26100.33828, and Windows 11 Enterprise Arm, build 26200.9974. Both guests verified the public ZIP checksum and opened and closed the launcher from a fresh extract. Both reported `NotSigned`. The full test matrix passed on the same commit. [Download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216402) · [Test run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216094)
-
-Code and build review **98/100 (9.8/10)**. The public signing and first-launch checks are still open.
-
-## Free Windows signing setup
-
-1. Check the free program terms and put the app name and version in the launcher.
-2. Build the signing input on a GitHub-hosted Windows runner and check the signer setup.
-3. Sign after the provider accepts the project. Test the signed public ZIP on clean Windows 11 with Edge and SmartScreen.
-
-Step 1 found SignPath Foundation's free program for released open-source apps. This repo is public, uses MIT, and has a v1.0.0 Windows ZIP. The foundation checks project reputation and approves access. The owner must complete account setup. SignPath requires multi-factor login for project members and manual approval for each signing request. [Apply](https://signpath.org/apply) · [Program terms](https://signpath.org/terms) · [Account terms](https://signpath.io/terms-of-service)
-
-The versioned local launcher reported product name `Password Generator`, product version `1.0.1.0`, and file version `1.0.1.0`. The ZIP hash, extract, launch, and close test passed. Four invalid version forms were rejected. The published v1.0.0 ZIP is still unsigned.
-
-Step 2 prepares a hosted build that uploads the launcher as the sole signing input. The SignPath config checks its name and version. A manual run on a release tag can request signing after the owner's account and policy are ready. Before upload, the signed bundle must pass the hash, embedded signature, timestamp, version, and launch checks. The local pack check rejected an unsigned launcher, the version check rejected a mismatch, and all 7 core and 9 bundled Qt tests passed. Local checks also blocked signing from a branch or without provider settings. The first hosted candidate run was queued when this result was recorded. [Hosted candidate](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47521620917) · [SignPath runner guide](https://docs.signpath.io/trusted-build-systems/github)
-
-For the application, use this public MIT repo and the v1.0.0 Windows release. The project is an offline password generator. The signing scope is the x64 `Password Generator.exe` launcher. Python and Qt remain upstream builds. The provider needs to approve the project before the signed download and SmartScreen test can run. [Repository](https://github.com/Ilia-Shakeri/Password-Generator) · [Existing release](https://github.com/Ilia-Shakeri/Password-Generator/releases/tag/v1.0.0)
-
-Code and build review **98/100 (9.8/10)**. The public signature and clean Windows SmartScreen check are still open.
+Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10.

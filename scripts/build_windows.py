@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import sysconfig
 import tempfile
-from urllib.parse import urlsplit
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -45,11 +44,12 @@ def install_runtime(runtime, work):
     packages = runtime / "packages"
     for name, module in (("PySide6-Essentials", "PySide6"), ("shiboken6", "shiboken6")):
         package = distribution(name).locate_file(module)
-        shutil.copytree(package, packages / module, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(package, packages / module, ignore=shutil.ignore_patterns("__pycache__", "qml"))
     app = runtime / "app"
     app.mkdir()
     for name in ("Password Generator.py", "password_generator.py", "password_generator_qt.py", "x11_clipboard.py"):
         shutil.copyfile(ROOT / name, app / name)
+    shutil.copytree(ROOT / "assets", app / "assets")
 
 
 def write_notices(bundle, runtime):
@@ -83,26 +83,20 @@ def write_notices(bundle, runtime):
 def read_options():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", default="0.0.0", help="Windows product version as MAJOR.MINOR.PATCH")
-    parser.add_argument("--certificate-thumbprint", metavar="HEX", help="Code signing certificate in CurrentUser\\My")
-    parser.add_argument("--timestamp-url", metavar="URL", help="RFC 3161 timestamp server")
     options = parser.parse_args()
     if not re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}", options.version):
         parser.error("Use a numeric version like 1.2.3.")
     if any(int(part) > 65534 for part in options.version.split(".")):
         parser.error("Each version part must be 65534 or less.")
-    if bool(options.certificate_thumbprint) != bool(options.timestamp_url):
-        parser.error("Provide both --certificate-thumbprint and --timestamp-url to sign the launcher.")
-    if options.certificate_thumbprint:
-        if not re.fullmatch(r"[a-fA-F0-9]{40}", options.certificate_thumbprint):
-            parser.error("The certificate thumbprint must contain 40 hexadecimal characters.")
-        try:
-            timestamp = urlsplit(options.timestamp_url)
-            valid_timestamp_url = timestamp.scheme in {"http", "https"} and timestamp.hostname
-        except ValueError:
-            valid_timestamp_url = False
-        if not valid_timestamp_url:
-            parser.error("The timestamp server must be an HTTP or HTTPS URL.")
     return options
+
+
+def compile_launcher(compiler, source, launcher, version_source, *extra):
+    subprocess.run([
+        str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
+        "/reference:System.Windows.Forms.dll", f"/win32icon:{ROOT / 'favicon.ico'}",
+        f"/out:{launcher}", str(ROOT / "packaging" / source), str(version_source), *extra,
+    ], cwd=ROOT, check=True)
 
 
 def main():
@@ -112,18 +106,13 @@ def main():
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
     if not compiler.is_file():
         raise SystemExit("The Windows .NET Framework C# compiler is missing.")
-    signtool = None
-    if options.certificate_thumbprint:
-        signtool = shutil.which("signtool.exe")
-        if signtool is None:
-            raise SystemExit("Put the Windows SDK SignTool on PATH before signing.")
-
     work = ROOT / "build" / "windows"
     dist = ROOT / "dist"
     bundle = dist / APP_NAME
     archive = dist / f"{DOWNLOAD_NAME}.zip"
     checksum = archive.with_suffix(".zip.sha256")
-    for target in (work, dist, bundle, archive, checksum, work / PYTHON_ZIP):
+    executable = dist / f"{APP_NAME}.exe"
+    for target in (work, dist, bundle, archive, checksum, executable, work / PYTHON_ZIP):
         if not target.resolve().is_relative_to(ROOT):
             raise SystemExit(f"Build path leaves the project folder: {target}")
     work.mkdir(parents=True, exist_ok=True)
@@ -143,26 +132,31 @@ def main():
             encoding="ascii",
         )
         install_runtime(runtime, work)
-        subprocess.run([
-            str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-            "/reference:System.Windows.Forms.dll", f"/out:{launcher}",
-            str(ROOT / "packaging" / "WindowsLauncher.cs"), str(version_source),
-        ], cwd=ROOT, check=True)
-        if signtool is not None:
-            subprocess.run([
-                signtool, "sign", "/sha1", options.certificate_thumbprint, "/fd", "SHA256",
-                "/tr", options.timestamp_url, "/td", "SHA256", str(launcher),
-            ], check=True)
-            subprocess.run([signtool, "verify", "/pa", "/tw", "/v", str(launcher)], check=True)
+        compile_launcher(compiler, "WindowsLauncher.cs", launcher, version_source)
         write_notices(app, runtime)
 
         zipped = Path(shutil.make_archive(str(stage / DOWNLOAD_NAME), "zip", stage, APP_NAME))
         digest = sha256(zipped)
+        bundle_id_source = stage / "EmbeddedBundle.cs"
+        bundle_id_source.write_text(
+            f'internal static class EmbeddedBundle {{ internal const string Id = "{digest[:24]}"; }}\n',
+            encoding="ascii",
+        )
+        standalone = stage / executable.name
+        compile_launcher(
+            compiler, "WindowsStandalone.cs", standalone, version_source,
+            "/reference:System.IO.Compression.dll", "/reference:System.IO.Compression.FileSystem.dll",
+            f"/resource:{zipped},PasswordGenerator.Bundle", str(bundle_id_source),
+        )
+        if standalone.stat().st_size > 100 * 1024**2:
+            raise RuntimeError("The standalone executable exceeds the repository's 100 MiB file limit.")
         if bundle.exists():
             shutil.rmtree(bundle)
         app.rename(bundle)
         zipped.replace(archive)
         checksum.write_text(f"{digest}  {archive.name}\n", encoding="ascii")
+        standalone.replace(executable)
+    print(executable)
     print(bundle / f"{APP_NAME}.exe")
     print(archive)
     print(f"SHA-256 {digest}")

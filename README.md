@@ -1,16 +1,29 @@
+<img src="assets/logo.png" width="96" height="96" alt="Password Generator logo">
+
 # Password Generator
 
 A small desktop app for making passwords. It uses Qt on Linux and Windows, and Tk on other desktops.
 
 ## Windows download
 
-Extract the Windows x64 ZIP once, then double-click **Password Generator.exe**. Keep the `_internal` folder next to it. The bundle includes Python and Qt. [Download ZIP](https://github.com/Ilia-Shakeri/Password-Generator/releases/latest/download/Password-Generator-Windows-x64.zip) · [SHA-256](https://github.com/Ilia-Shakeri/Password-Generator/releases/latest/download/Password-Generator-Windows-x64.zip.sha256)
+**[Download Password Generator.exe for Windows x64](https://github.com/Ilia-Shakeri/Password-Generator/raw/refs/heads/main/Password%20Generator.exe)**
 
-The v1.0.0 launcher is unsigned. Windows may show a SmartScreen warning. [How SmartScreen checks downloads](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+Double-click the downloaded `.exe`. It includes Python and Qt. First launch extracts the app files under `%LOCALAPPDATA%\Password Generator\bundles`. Later launches reuse them. The file is 86.2 MiB.
 
-### Code signing policy
+The download is unsigned. Windows may show a SmartScreen warning. [How SmartScreen checks downloads](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
-The project is preparing for free code signing through SignPath. The [repository owner](https://github.com/Ilia-Shakeri) manages commit access, reviews outside changes, and approves release signing requests. The signing request covers `Password Generator.exe` built from this repository. Python and Qt keep their upstream files. Password generation runs offline. The app sends no passwords or usage data over the network. [SignPath program terms](https://signpath.org/terms)
+SHA-256 for the Windows v1.1.0 `.exe`
+
+```text
+13b34ee91a2290a3da4e7140fcf590d77454d63f525a3699e6695a697fa3c601
+```
+
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/windows-generator.png" width="320" alt="Windows app with all four groups picked and the generated password masked">
+  <img src="docs/screenshots/windows-validation.png" width="320" alt="Windows app with length 0 and an error asking for a whole number from 1 to 100">
+</p>
 
 ## Run from source
 
@@ -90,34 +103,17 @@ sudo apt install --no-install-recommends sway wtype wl-clipboard
 python -B tests/accessibility/orca_smoke.py --backend wayland
 ```
 
-## Build the Windows bundle
+## Build the Windows downloads
 
-Run these commands on Windows with x64 Python. The build uses a small Windows launcher and the official embeddable Python runtime. It keeps the files in one folder for direct launch. [Python embeddable package](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
+Run these commands on Windows with x64 Python. The build uses the Windows .NET Framework compiler and the official embeddable Python runtime. [Python embeddable package](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
 
 ```powershell
 python -m pip install -r requirements-windows.txt
-python scripts/build_windows.py
+python scripts/build_windows.py --version 1.1.0
+.\scripts\test_windows_bundle.ps1 -Executable 'dist/Password Generator.exe'
 .\scripts\test_windows_bundle.ps1
 ```
 
-Open `dist/Password Generator/Password Generator.exe` to run the build. The ZIP and SHA-256 file are in `dist`. Keep `_internal` beside the `.exe` when moving the app.
-
-### Sign a Windows release
-
-To use SignPath, start with the [free project application](https://signpath.org/apply). After approval, connect the repository as a trusted GitHub build source, import [the launcher configuration](packaging/SignPath.xml), and set up a signing policy with manual approval. In GitHub, add the submitter token as the `SIGNPATH_API_TOKEN` Actions secret. Add `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and `SIGNPATH_SIGNING_POLICY_SLUG` as Actions variables. Run **Windows release build check** from the release tag with **Request SignPath signing** checked. After signing and verification, use the signed artifact's ZIP and checksum for the matching GitHub release. [SignPath setup guide](https://docs.signpath.io/trusted-build-systems/github)
-
-### Sign with a local certificate
-
-Use a publicly trusted code signing certificate in `Cert:\CurrentUser\My` with access to its signing key. Put the Windows SDK's `signtool.exe` on `PATH`. Set `$thumbprint` to the certificate thumbprint and `$timestampUrl` to the signing provider's RFC 3161 timestamp URL. [Microsoft SignTool guide](https://learn.microsoft.com/windows/win32/seccrypto/using-signtool-to-sign-a-file)
-
-```powershell
-python scripts/build_windows.py --version $version --certificate-thumbprint $thumbprint --timestamp-url $timestampUrl
-& '.\dist\Password Generator\_internal\python.exe' -B -m unittest discover -s tests/qt -v
-.\scripts\test_windows_bundle.ps1 -RequireSignature
-```
-
-Set `$version` to the release version without the `v` prefix, such as `1.0.1`. Run the checks in order. Continue after each one passes. The build signs and verifies the launcher before making the ZIP and checksum. The bundle test verifies the signature again from a fresh extract. Version tags run a build check. Publish the ZIP and checksum from the signed build on the matching release tag.
-
-Run the [Windows download check](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml) with the release tag to test the public ZIP. To check SmartScreen, use a fresh Windows 11 desktop with default protection and network access. Download the ZIP in Edge, check the checksum, and use **Extract All** in File Explorer. Double-click the `.exe` once and record what Edge and Windows each show. Keep the download's Internet zone mark in place. A new signed file can still show a reputation warning. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+Find the standalone `.exe`, portable ZIP, and ZIP checksum in `dist`. The ZIP is for users who want to keep all the app files in one folder. Extract the ZIP and keep its `_internal` folder beside its own `.exe`. The project logo is in `assets/logo.png` and the multi-size Windows icon and favicon are in [favicon.ico](favicon.ico). [Hosted download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml)
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

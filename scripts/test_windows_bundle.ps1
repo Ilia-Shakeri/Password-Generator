@@ -1,44 +1,37 @@
 param(
     [string]$Archive = (Join-Path $PSScriptRoot '..\dist\Password-Generator-Windows-x64.zip'),
-    [switch]$RequireSignature,
+    [string]$Executable,
     [string]$ExpectedVersion
 )
 
 $ErrorActionPreference = 'Stop'
-$zip = (Resolve-Path -LiteralPath $Archive).Path
-$checksumFile = "$zip.sha256"
-$expectedHash = (Get-Content -LiteralPath $checksumFile -TotalCount 1) -split '\s+' | Select-Object -First 1
-if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expectedHash) {
-    throw 'The bundle checksum does not match.'
+if (!$Executable) {
+    $zip = (Resolve-Path -LiteralPath $Archive).Path
+    $checksumFile = "$zip.sha256"
+    $expectedHash = (Get-Content -LiteralPath $checksumFile -TotalCount 1) -split '\s+' | Select-Object -First 1
+    if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expectedHash) {
+        throw 'The bundle checksum does not match.'
+    }
 }
 
 $parent = (New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot '..\build') -Force).FullName
-$testFolder = Join-Path $parent ('bundle-test-' + [Guid]::NewGuid().ToString('N'))
+$testFolder = Join-Path $parent ('win-' + [Guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Path $testFolder | Out-Null
 $process = $null
 $gui = $null
 try {
-    Expand-Archive -LiteralPath $zip -DestinationPath $testFolder
+    $binary = Join-Path $testFolder 'Password Generator.exe'
+    $localData = Join-Path $testFolder 'data'
     $app = Join-Path $testFolder 'Password Generator'
-    $binary = Join-Path $app 'Password Generator.exe'
-    $runtime = Join-Path $app '_internal'
-    $interpreter = Join-Path $runtime 'pythonw.exe'
-    if (!(Test-Path -LiteralPath $binary -PathType Leaf) -or
-        !(Test-Path -LiteralPath (Join-Path $app 'Third Party Notices.txt') -PathType Leaf) -or
-        !(Get-ChildItem -LiteralPath $runtime -Filter 'Qt6Core.dll' -Recurse) -or
-        !(Get-ChildItem -LiteralPath $runtime -Filter 'python3*.dll')) {
-        throw 'The ZIP is missing the executable, runtime, or notices.'
+    $launches = @('ZIP')
+    if ($Executable) {
+        Copy-Item -LiteralPath $Executable -Destination $binary
+        $launches = @('First launch', 'Cached launch')
+    } else {
+        Expand-Archive -LiteralPath $zip -DestinationPath $testFolder
+        $binary = Join-Path $app 'Password Generator.exe'
     }
 
-    $signature = Get-AuthenticodeSignature -LiteralPath $binary
-    Write-Output "Launcher signature: $($signature.Status)."
-    if ($signature.Status -eq 'Valid') {
-        Write-Output "Launcher publisher: $($signature.SignerCertificate.Subject)."
-    }
-    if ($RequireSignature -and ($signature.Status -ne 'Valid' -or
-        $signature.SignatureType -ne 'Authenticode' -or !$signature.TimeStamperCertificate)) {
-        throw 'The launcher needs a trusted, timestamped Authenticode signature.'
-    }
     if ($ExpectedVersion) {
         $info = (Get-Item -LiteralPath $binary).VersionInfo
         if ($info.ProductName -ne 'Password Generator' -or $info.ProductVersion -ne $ExpectedVersion -or
@@ -52,25 +45,46 @@ try {
     $launch.WorkingDirectory = $testFolder
     $launch.UseShellExecute = $false
     $launch.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"
-    $timer = [System.Diagnostics.Stopwatch]::StartNew()
-    $process = [System.Diagnostics.Process]::Start($launch)
-    do {
-        Start-Sleep -Milliseconds 100
-        if ($null -eq $gui) {
-            $gui = Get-Process -Name pythonw -ErrorAction SilentlyContinue |
-                Where-Object Path -EQ $interpreter | Select-Object -First 1
+    $launch.EnvironmentVariables['LOCALAPPDATA'] = $localData
+    $cachedPath = $null
+    foreach ($attempt in $launches) {
+        $gui = $null
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        $process = [System.Diagnostics.Process]::Start($launch)
+        do {
+            Start-Sleep -Milliseconds 100
+            if ($null -eq $gui) {
+                $gui = Get-Process -Name pythonw -ErrorAction SilentlyContinue | Where-Object {
+                    $_.Path -and $_.Path.StartsWith($testFolder + '\', [StringComparison]::OrdinalIgnoreCase) -and
+                        $_.Path.EndsWith('\Password Generator\_internal\pythonw.exe', [StringComparison]::OrdinalIgnoreCase)
+                } | Select-Object -First 1
+            }
+            if ($null -ne $gui) {
+                $gui.Refresh()
+            }
+            $open = $null -ne $gui -and !$gui.HasExited -and $gui.MainWindowTitle -eq 'Password Generator'
+        } until ($process.HasExited -or $open -or $timer.Elapsed.TotalSeconds -ge 45)
+        if (!$open) {
+            throw 'The executable did not open the app window.'
         }
-        if ($null -ne $gui) {
-            $gui.Refresh()
+        Write-Output "$attempt opened Password Generator.exe in $($timer.ElapsedMilliseconds) ms."
+        $runtime = Split-Path -Parent $gui.Path
+        $app = Split-Path -Parent $runtime
+        $hasLogo = Test-Path -LiteralPath (Join-Path $runtime 'app/assets/logo.png') -PathType Leaf
+        if (!(Test-Path -LiteralPath (Join-Path $app 'Third Party Notices.txt') -PathType Leaf) -or
+            (($Executable -or $ExpectedVersion) -and !$hasLogo) -or
+            !(Get-ChildItem -LiteralPath $runtime -Filter 'Qt6Core.dll' -Recurse) -or
+            !(Get-ChildItem -LiteralPath $runtime -Filter 'python3*.dll')) {
+            throw 'The bundle is missing the runtime, icon, or notices.'
         }
-        $open = $null -ne $gui -and !$gui.HasExited -and $gui.MainWindowTitle -eq 'Password Generator'
-    } until ($process.HasExited -or $open -or $timer.Elapsed.TotalSeconds -ge 20)
-    if (!$open) {
-        throw 'The bundled executable did not open the app window.'
-    }
-    Write-Output "Password Generator.exe opened in $($timer.ElapsedMilliseconds) ms."
-    if (!$gui.CloseMainWindow() -or !$process.WaitForExit(5000) -or $process.ExitCode -ne 0) {
-        throw 'The bundled app did not close cleanly.'
+        if ($cachedPath -and ($app -ne $cachedPath -or (Get-Item -LiteralPath $app).CreationTimeUtc -ne $created)) {
+            throw 'The second launch did not reuse the extracted bundle.'
+        }
+        $cachedPath = $app
+        $created = (Get-Item -LiteralPath $app).CreationTimeUtc
+        if (!$gui.CloseMainWindow() -or !$process.WaitForExit(5000) -or $process.ExitCode -ne 0) {
+            throw 'The bundled app did not close cleanly.'
+        }
     }
 } finally {
     if ($null -ne $gui -and !$gui.HasExited) {

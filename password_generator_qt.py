@@ -1,7 +1,9 @@
 """Accessible desktop form for Linux and Windows."""
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QKeySequence
+from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -49,6 +51,7 @@ class QtPasswordGenerator(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Password Generator")
+        self.setWindowIcon(QIcon(str(Path(__file__).with_name("assets") / "logo.png")))
         self.setMinimumWidth(340)
         self._password = ""
 
