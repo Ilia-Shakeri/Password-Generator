@@ -30,3 +30,8 @@ Python 3.14.5 compiled the original script. Tk 8.6.15 opened a root window on Wi
 Score the generator and input rules out of 35, the desktop app and clipboard out of 30, tests and automation out of 25, and setup and docs out of 10. Use the same scale on each pass. Record which checks ran and which still need proof.
 
 Baseline score **30/100 (3/10)**. Generator 8/35, desktop 17/30, tests 0/25, docs 5/10.
+
+## Step checks
+
+1. Original script compiled. Clean launch failed as recorded in the baseline.
+2. Five core tests cover all 15 group combinations, range and type checks, missing groups, and rejection of incomplete draws. The original Generate action uses the new core.

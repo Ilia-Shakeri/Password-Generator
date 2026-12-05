@@ -1,6 +1,7 @@
-import random, string
 import tkinter as tk
 import pyperclip, subprocess
+
+from password_generator import MAX_LENGTH, MIN_LENGTH, generate_password
 
 class PasswordGeneratorApp:
     def __init__(self):
@@ -16,7 +17,7 @@ class PasswordGeneratorApp:
 
         #creating the spinbox for length
         self.length_var = tk.IntVar(value=8)
-        self.length_spinbox = tk.Spinbox(self.window, from_=1, to=100, width=5, font=("",12), textvariable=self.length_var)
+        self.length_spinbox = tk.Spinbox(self.window, from_=MIN_LENGTH, to=MAX_LENGTH, width=5, font=("",12), textvariable=self.length_var)
         self.length_spinbox.grid(row=0, column=1)
 
         #creating the lowercase set checkbox
@@ -63,20 +64,10 @@ class PasswordGeneratorApp:
         digits = self.digits_var.get()
         symbols = self.symbols_var.get()
         try:
-            #generate a password with given parameters
-            characters = ""
-            if lowercase:
-                characters += string.ascii_lowercase
-            if uppercase:
-                characters += string.ascii_uppercase
-            if digits:
-                characters += string.digits
-            if symbols:
-                characters += string.punctuation
-            if not characters:
-                raise ValueError("At least one character set must be selected")
-            password = "".join(random.choice(characters) 
-                               for x in range(length))
+            password = generate_password(
+                length, lowercase=lowercase, uppercase=uppercase,
+                digits=digits, symbols=symbols,
+            )
             
             self.password_display.delete(0, tk.END)
             self.password_display.insert(0, password)

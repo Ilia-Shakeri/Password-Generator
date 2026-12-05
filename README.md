@@ -6,7 +6,7 @@ A user-friendly Python application for generating strong and secure passwords us
 See the [upgrade map](ROADMAP.md) for the baseline review and planned checks.
 
 ## Features  
-- Generates random, secure passwords based on user-defined criteria (length, symbols, numbers, uppercase/lowercase letters).  
+- Uses Python's `secrets` module to generate passwords from the chosen groups. Every picked group appears in the result. Use 1 to 100 characters and allow at least one slot per group.
 - Interactive GUI built using Tkinter.  
 - Includes a "Copy to Clipboard" button for easy usage.  
 - Implements best practices for password creation.  
