@@ -152,3 +152,13 @@ The public download check also runs on a fresh hosted Windows 11 Arm machine, wh
 The rerun passed on Windows Server 2025 x64, build 26100.33828, and Windows 11 Enterprise Arm, build 26200.9974. Both guests verified the public ZIP checksum and opened and closed the launcher from a fresh extract. Both reported `NotSigned`. The full test matrix passed on the same commit. [Download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216402) · [Test run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47520216094)
 
 Code and build review **98/100 (9.8/10)**. The public signing and first-launch checks are still open.
+
+## Free Windows signing setup
+
+1. Check the free program terms and put the app name and version in the launcher.
+2. Build the signing input on a GitHub-hosted Windows runner and check the signer setup.
+3. Sign after the provider accepts the project. Test the signed public ZIP on clean Windows 11 with Edge and SmartScreen.
+
+Step 1 found SignPath Foundation's free program for released open-source apps. This repo is public, uses MIT, and has a v1.0.0 Windows ZIP. The foundation checks project reputation and approves access. The owner must complete account setup. SignPath requires multi-factor login for project members and manual approval for each signing request. [Apply](https://signpath.org/apply) · [Program terms](https://signpath.org/terms) · [Account terms](https://signpath.io/terms-of-service)
+
+The versioned local launcher reported product name `Password Generator`, product version `1.0.1.0`, and file version `1.0.1.0`. The ZIP hash, extract, launch, and close test passed. Four invalid version forms were rejected. The published v1.0.0 ZIP is still unsigned.

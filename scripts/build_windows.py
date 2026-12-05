@@ -82,9 +82,14 @@ def write_notices(bundle, runtime):
 
 def read_options():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", default="0.0.0", help="Windows product version as MAJOR.MINOR.PATCH")
     parser.add_argument("--certificate-thumbprint", metavar="HEX", help="Code signing certificate in CurrentUser\\My")
     parser.add_argument("--timestamp-url", metavar="URL", help="RFC 3161 timestamp server")
     options = parser.parse_args()
+    if not re.fullmatch(r"(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}", options.version):
+        parser.error("Use a numeric version like 1.2.3.")
+    if any(int(part) > 65534 for part in options.version.split(".")):
+        parser.error("Each version part must be 65534 or less.")
     if bool(options.certificate_thumbprint) != bool(options.timestamp_url):
         parser.error("Provide both --certificate-thumbprint and --timestamp-url to sign the launcher.")
     if options.certificate_thumbprint:
@@ -129,11 +134,19 @@ def main():
         app = stage / APP_NAME
         runtime = app / "_internal"
         launcher = app / f"{APP_NAME}.exe"
+        windows_version = f"{options.version}.0"
+        version_source = stage / "WindowsLauncherVersion.cs"
+        version_source.write_text(
+            "using System.Reflection;\n"
+            f'[assembly: AssemblyFileVersion("{windows_version}")]\n'
+            f'[assembly: AssemblyInformationalVersion("{windows_version}")]\n',
+            encoding="ascii",
+        )
         install_runtime(runtime, work)
         subprocess.run([
             str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
             "/reference:System.Windows.Forms.dll", f"/out:{launcher}",
-            str(ROOT / "packaging" / "WindowsLauncher.cs"),
+            str(ROOT / "packaging" / "WindowsLauncher.cs"), str(version_source),
         ], cwd=ROOT, check=True)
         if signtool is not None:
             subprocess.run([
