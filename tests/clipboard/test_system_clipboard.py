@@ -39,6 +39,21 @@ try:
 finally:
     window.destroy()
 """
+WINDOWS_COPY_AND_CLOSE = """
+import sys
+from unittest.mock import patch
+from PySide6.QtWidgets import QApplication
+from password_generator_windows import WindowsPasswordGenerator
+
+app = QApplication([])
+window = WindowsPasswordGenerator()
+with patch('password_generator_windows.generate_password', return_value=sys.argv[1]):
+    window.generate_button.click()
+    window.copy_button.click()
+if window.status.text() != 'Password copied.':
+    raise SystemExit(window.status.text())
+window.close()
+"""
 
 
 class SystemClipboardTests(unittest.TestCase):
@@ -82,4 +97,10 @@ class SystemClipboardTests(unittest.TestCase):
             self.skipTest("X11 clipboard ownership test")
         self.addCleanup(self.window.clipboard_clear)
         subprocess.run([sys.executable, "-B", "-c", COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
+        subprocess.run([sys.executable, "-B", "-c", READ_CLIPBOARD, TEST_TEXT], check=True, timeout=10)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows clipboard ownership test")
+    def test_windows_form_copy_survives_app_exit(self):
+        self.addCleanup(self.window.clipboard_clear)
+        subprocess.run([sys.executable, "-B", "-c", WINDOWS_COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
         subprocess.run([sys.executable, "-B", "-c", READ_CLIPBOARD, TEST_TEXT], check=True, timeout=10)

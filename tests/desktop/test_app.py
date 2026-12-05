@@ -178,7 +178,7 @@ class LaunchTests(unittest.TestCase):
             finally:
                 window.destroy()
 
-        with patch.object(tk.Tk, "mainloop", inspect_window):
+        with patch("sys.platform", "linux"), patch.object(tk.Tk, "mainloop", inspect_window):
             runpy.run_path(str(script), run_name="__main__")
         self.assertEqual(titles, ["Password Generator"])
 

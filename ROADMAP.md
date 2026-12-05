@@ -85,4 +85,6 @@ Follow-up score **96/100 (9.6/10)**. Generator 35/35, desktop 27/30, tests 24/25
 2. Give Windows a form that exposes field names, roles, and states through Windows UI Automation. Keep the launch filename and test the main flow and the real clipboard.
 3. Send status messages through Windows UI Automation. Use Narrator Speech recap to check names, errors, and copy feedback on the running app.
 
-Step 1 moves the shared rules to `password_generator.py`. Core tests check the range, extra spaces, leading zeroes, other numeral forms, and oversized input.
+Step 1 moves the shared rules to `password_generator.py`. Core tests check the range, extra spaces, leading zeroes, other numeral forms, and oversized input. All 21 local tests passed.
+
+Step 2 adds a Windows form using Qt Widgets through the `PySide6-Essentials` package. The normal launch script opened and closed it on Windows. Windows UI Automation exposed the two fields, all five checkboxes, and both buttons by name. All 28 local tests passed. The hosted clipboard suite checks paste from this form after the source process exits.

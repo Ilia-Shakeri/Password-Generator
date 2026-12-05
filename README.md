@@ -1,14 +1,25 @@
 # Password Generator
 
-A small desktop app for making passwords. It uses Python and Tkinter. Setup needs no packages from pip.
+A small desktop app for making passwords. It uses Qt on Windows and Tk on other desktops.
 
 ## Run
 
-Use Python 3.11 or newer with Tkinter. Run `python -m tkinter` to check that Python can open a Tk window. On Debian or Ubuntu, install `python3-tk` if Tkinter is missing.
+Use Python 3.11 or newer. The launch command is the same on each desktop.
 
 ```sh
 git clone https://github.com/Ilia-Shakeri/Password-Generator.git
 cd Password-Generator
+```
+
+On Windows, install the Qt Widgets package before the first run.
+
+```sh
+python -m pip install -r requirements-windows.txt
+```
+
+On other desktops, run `python -m tkinter` to check for Tk. On Debian or Ubuntu, install `python3-tk` if Tk is missing.
+
+```sh
 python "Password Generator.py"
 ```
 
@@ -25,18 +36,20 @@ On X11, install `xclip` to paste after closing the app. On Debian or Ubuntu, run
 
 ## Test
 
-Run both commands from the project folder. Desktop checks need a display.
+Run the checks from the project folder. Desktop checks need a display.
 
 ```sh
 python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests/desktop -v
 ```
 
+On Windows, also run `python -B -m unittest discover -s tests/windows -v` after installing `requirements-windows.txt`.
+
 On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits.
 
 ## Screen reader
 
-- [Windows Narrator with Tk 8.6.15]: Reads the window title but misses form labels and status messages. The form fails the spoken-use check.
+The Windows form exposes field names, checkbox states, and button roles through Windows UI Automation. The Windows form tests check these control properties.
 
 See the [screen-reader test notes](ROADMAP.md#screen-reader-test) for the test setup and steps.
 
