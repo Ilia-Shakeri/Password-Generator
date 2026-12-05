@@ -1,5 +1,6 @@
 """Tk desktop app for generating and copying passwords."""
 
+import subprocess
 import tkinter as tk
 from tkinter import ttk
 
@@ -17,6 +18,7 @@ GROUPS = (
 class PasswordGeneratorApp:
     def __init__(self, window: tk.Tk):
         self.window = window
+        self._on_x11 = window.tk.call("tk", "windowingsystem") == "x11"
         self.window.title("Password Generator")
         self.window.columnconfigure(0, weight=1)
 
@@ -124,6 +126,18 @@ class PasswordGeneratorApp:
     def _copy_text(self, text: str, success_message: str):
         if not text:
             return
+        if self._on_x11:
+            try:
+                subprocess.run(
+                    ["xclip", "-display", self.window.winfo_screen(), "-selection", "clipboard", "-in"],
+                    input=text.encode("utf-8"), stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, start_new_session=True, check=True, timeout=2,
+                )
+            except (OSError, subprocess.SubprocessError):
+                success_message = "Copied. Keep the app open until you paste."
+            else:
+                self.status.set(success_message)
+                return
         try:
             self.window.clipboard_clear()
             self.window.clipboard_append(text)

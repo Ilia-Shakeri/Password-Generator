@@ -21,7 +21,7 @@ python "Password Generator.py"
 
 The app uses Python's `secrets` module. Passwords are made on your device and the app does not save them to disk.
 
-On X11 desktops without a clipboard manager, paste before closing the app. [X11 clipboard spec](https://specifications.freedesktop.org/clipboard/latest/)
+On X11, install `xclip` to paste after closing the app. On Debian or Ubuntu, run `sudo apt install xclip`. The app sends the copied text to `xclip` through standard input. If the helper fails or is missing, the app still copies and tells you to leave the window open until you paste. [xclip manual](https://github.com/astrand/xclip)
 
 ## Test
 
@@ -32,6 +32,6 @@ python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests/desktop -v
 ```
 
-On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents.
+On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits.
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

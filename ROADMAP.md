@@ -56,3 +56,10 @@ The hidden output now points to the Copy button. Out-of-range input returns focu
 All 19 tests passed on each of the four hosted jobs for `bfbf174`. This covers Windows and Ubuntu on Python 3.11 and 3.14, with a second process reading the clipboard. [Hosted run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47490311871)
 
 The desktop score reflects the X11 clipboard limit after close and the lack of screen-reader checks. The test score reflects use of a virtual display for Linux desktop and clipboard checks. The run covers clipboard reads while the app is open.
+
+## Follow-up steps
+
+1. Keep the X11 copy alive after the app exits. Test the helper and fallback, then have a second process read the last copy after the app exits.
+2. Test keyboard navigation and announcements with a screen reader. Record what it reads, where it fails, and how to repeat the check.
+
+The X11 app now hands clipboard ownership to `xclip` when available. Local tests cover the helper call and fallback. The Ubuntu workflow checks the latest copy after the source process exits.

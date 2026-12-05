@@ -1,5 +1,6 @@
 from pathlib import Path
 import runpy
+import subprocess
 import tkinter as tk
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,7 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(self.window.destroy)
         self.window.withdraw()
         self.app = PasswordGeneratorApp(self.window)
+        self.app._on_x11 = False
 
     def test_defaults_generate_a_masked_readonly_password(self):
         self.assertTrue(self.app.copy_button.instate(["disabled"]))
@@ -108,6 +110,38 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("Clipboard unavailable", self.app.status.get())
         self.assertTrue(self.app.copy_button.instate(["!disabled"]))
         self.assertEqual(len(self.app.password.get()), DEFAULT_LENGTH)
+
+    def test_x11_helper_gets_text_through_stdin(self):
+        self.app._on_x11 = True
+        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+            self.app.generate_button.invoke()
+        with patch("password_generator_app.subprocess.run") as run, patch.object(
+            self.window, "clipboard_clear"
+        ) as clear:
+            self.app.copy_button.invoke()
+        run.assert_called_once_with(
+            ["xclip", "-display", self.window.winfo_screen(), "-selection", "clipboard", "-in"],
+            input=b"aZ0!", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True, check=True, timeout=2,
+        )
+        clear.assert_not_called()
+        self.assertEqual(self.app.status.get(), "Password copied.")
+
+    def test_x11_helper_failure_falls_back_to_the_desktop_clipboard(self):
+        self.app._on_x11 = True
+        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+            self.app.generate_button.invoke()
+        failures = (FileNotFoundError(), subprocess.CalledProcessError(1, "xclip"),
+                    subprocess.TimeoutExpired("xclip", 2))
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__), patch(
+                "password_generator_app.subprocess.run", side_effect=failure
+            ), patch.object(self.window, "clipboard_clear"), patch.object(
+                self.window, "clipboard_append"
+            ) as append:
+                self.app.copy_button.invoke()
+                append.assert_called_once_with("aZ0!")
+                self.assertIn("Keep the app open", self.app.status.get())
 
     def test_revealed_selection_copy_uses_the_selected_text(self):
         with patch("password_generator_app.generate_password", return_value="aZ0!"):

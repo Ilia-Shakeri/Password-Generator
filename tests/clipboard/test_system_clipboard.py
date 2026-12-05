@@ -19,6 +19,26 @@ try:
 finally:
     window.destroy()
 """
+COPY_AND_CLOSE = """
+import sys
+import tkinter as tk
+from unittest.mock import patch
+
+from password_generator_app import PasswordGeneratorApp
+
+window = tk.Tk()
+window.withdraw()
+try:
+    app = PasswordGeneratorApp(window)
+    with patch('password_generator_app.generate_password', side_effect=('older test text', sys.argv[1])):
+        for _ in range(2):
+            app.generate_button.invoke()
+            app.copy_button.invoke()
+            if app.status.get() != 'Password copied.':
+                raise SystemExit(app.status.get())
+finally:
+    window.destroy()
+"""
 
 
 class SystemClipboardTests(unittest.TestCase):
@@ -56,3 +76,10 @@ class SystemClipboardTests(unittest.TestCase):
         self.assertTrue(self.window.clipboard_get() == "clipboard test marker")
         self.app.output.event_generate("<<Cut>>")
         self.assertTrue(self.window.clipboard_get() == "clipboard test marker")
+
+    def test_x11_latest_copy_survives_app_exit(self):
+        if self.window.tk.call("tk", "windowingsystem") != "x11":
+            self.skipTest("X11 clipboard ownership test")
+        self.addCleanup(self.window.clipboard_clear)
+        subprocess.run([sys.executable, "-B", "-c", COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
+        subprocess.run([sys.executable, "-B", "-c", READ_CLIPBOARD, TEST_TEXT], check=True, timeout=10)
