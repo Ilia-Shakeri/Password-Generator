@@ -102,3 +102,11 @@ Tested Windows Narrator on Windows 11 build 26200 with Python 3.14.5 and Qt 6.12
 3. Use **Copy to Clipboard**. Narrator named the button and said **Password copied**. Move back through the form. Narrator named **Show password** as unchecked and **Generated password** as read-only. It read mask marks for the result. [Narrator keys](https://support.microsoft.com/en-gb/accessibility/windows/narrator/appendix-b-narrator-keyboard-commands-and-touch-gestures)
 
 Final review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10. The live speech check covers Windows Narrator on the stated build. Hosted Linux uses a virtual display.
+
+## Linux Orca fix steps
+
+1. Measure the Tk baseline in an isolated Ubuntu X11 session. Use a known GTK button to check the Orca speech path, then drive the app with keyboard input and a fixed test password.
+2. Fix missing labels and spoken status messages through AT-SPI. Keep X11 copy after close and check the Windows form for regressions.
+3. Run the full speech check in strict mode and keep it as a hosted regression check.
+
+Step 1 ran Orca 46.1 on Ubuntu 24.04 with Python 3.12.3, Tk 8.6, a private X11 display, and Speech Dispatcher set to silent audio. Orca spoke the GTK control label. It missed all seven app checks for labels, validation, and feedback. The keyboard copy still reached the test clipboard. Run `python3 -B tests/accessibility/orca_smoke.py --baseline` to report these gaps on the Tk build.

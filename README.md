@@ -53,4 +53,6 @@ On Windows, Narrator reads the form labels and checkbox states. It also announce
 
 See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
+- [Linux Orca with Tk]: Misses form labels, errors, and copy feedback. The spoken-use test fails. [Orca test notes](ROADMAP.md#linux-orca-fix-steps)
+
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
