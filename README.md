@@ -104,6 +104,10 @@ Open `dist/Password Generator/Password Generator.exe` to run the build. The ZIP 
 
 ### Sign a Windows release
 
+To use SignPath, start with the [free project application](https://signpath.org/apply). After approval, connect the repository as a trusted GitHub build source, import [the launcher configuration](packaging/SignPath.xml), and set up a signing policy with manual approval. In GitHub, add the submitter token as the `SIGNPATH_API_TOKEN` Actions secret. Add `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and `SIGNPATH_SIGNING_POLICY_SLUG` as Actions variables. Run **Windows release build check** from the release tag with **Request SignPath signing** checked. After signing and verification, use the signed artifact's ZIP and checksum for the matching GitHub release. [SignPath setup guide](https://docs.signpath.io/trusted-build-systems/github)
+
+### Sign with a local certificate
+
 Use a publicly trusted code signing certificate in `Cert:\CurrentUser\My` with access to its signing key. Put the Windows SDK's `signtool.exe` on `PATH`. Set `$thumbprint` to the certificate thumbprint and `$timestampUrl` to the signing provider's RFC 3161 timestamp URL. [Microsoft SignTool guide](https://learn.microsoft.com/windows/win32/seccrypto/using-signtool-to-sign-a-file)
 
 ```powershell

@@ -1,6 +1,7 @@
 param(
     [string]$Archive = (Join-Path $PSScriptRoot '..\dist\Password-Generator-Windows-x64.zip'),
-    [switch]$RequireSignature
+    [switch]$RequireSignature,
+    [string]$ExpectedVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,8 +32,19 @@ try {
 
     $signature = Get-AuthenticodeSignature -LiteralPath $binary
     Write-Output "Launcher signature: $($signature.Status)."
-    if ($RequireSignature -and ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate)) {
+    if ($signature.Status -eq 'Valid') {
+        Write-Output "Launcher publisher: $($signature.SignerCertificate.Subject)."
+    }
+    if ($RequireSignature -and ($signature.Status -ne 'Valid' -or
+        $signature.SignatureType -ne 'Authenticode' -or !$signature.TimeStamperCertificate)) {
         throw 'The launcher needs a trusted, timestamped Authenticode signature.'
+    }
+    if ($ExpectedVersion) {
+        $info = (Get-Item -LiteralPath $binary).VersionInfo
+        if ($info.ProductName -ne 'Password Generator' -or $info.ProductVersion -ne $ExpectedVersion -or
+            $info.FileVersion -ne $ExpectedVersion) {
+            throw "The launcher needs the Password Generator name and version $ExpectedVersion."
+        }
     }
 
     $launch = New-Object System.Diagnostics.ProcessStartInfo

@@ -3,6 +3,15 @@ name: Windows release build check
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Product version for a candidate built from a branch
+        default: '0.0.0'
+      sign:
+        description: Request SignPath signing for this release tag
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -10,7 +19,10 @@ permissions:
 jobs:
   build:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,10 +33,82 @@ jobs:
       - name: Install the desktop package
         run: python -m pip install -r requirements-windows.txt
       - name: Build the Windows bundle
-        run: python -B scripts/build_windows.py
+        id: version
+        shell: pwsh
+        env:
+          CANDIDATE_VERSION: ${{ inputs.version }}
+          REQUEST_SIGNING: ${{ inputs.sign }}
+        run: |
+          $isTag = $env:GITHUB_REF_TYPE -eq 'tag'
+          if ($env:REQUEST_SIGNING -eq 'true' -and !$isTag) { throw 'Run signing from a version tag.' }
+          $version = if ($isTag) { $env:GITHUB_REF_NAME -creplace '^v', '' } else { $env:CANDIDATE_VERSION }
+          python -B scripts/build_windows.py --version $version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "windows=$version.0" >> $env:GITHUB_OUTPUT
       - name: Test the bundled Python and Qt
         shell: pwsh
         run: '& "./dist/Password Generator/_internal/python.exe" -B -m unittest discover -s tests/qt -v'
       - name: Extract and launch the bundle
         shell: pwsh
-        run: ./scripts/test_windows_bundle.ps1
+        env:
+          WINDOWS_VERSION: ${{ steps.version.outputs.windows }}
+        run: ./scripts/test_windows_bundle.ps1 -ExpectedVersion $env:WINDOWS_VERSION
+      - name: Upload the unsigned launcher
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: dist/Password Generator/Password Generator.exe
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check SignPath setup
+        if: inputs.sign
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          if (!$env:SIGNPATH_API_TOKEN -or !$env:SIGNPATH_ORGANIZATION_ID -or
+              !$env:SIGNPATH_PROJECT_SLUG -or !$env:SIGNPATH_SIGNING_POLICY_SLUG) {
+            throw 'Connect the approved SignPath project before requesting signing.'
+          }
+      - name: Sign the launcher after provider approval
+        if: inputs.sign
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: build/signpath-return
+          skip-decompress: true
+          parameters: |
+            version: ${{ toJSON(steps.version.outputs.windows) }}
+      - name: Pack and verify the signed bundle
+        if: inputs.sign
+        shell: pwsh
+        env:
+          WINDOWS_VERSION: ${{ steps.version.outputs.windows }}
+        run: |
+          $results = @(Get-ChildItem -LiteralPath build/signpath-return -File)
+          if ($results.Count -ne 1) { throw 'Expected one launcher from SignPath.' }
+          Copy-Item -LiteralPath $results[0].FullName -Destination 'dist/Password Generator/Password Generator.exe' -Force
+          $name = 'Password-Generator-Windows-x64.zip'
+          $directory = (New-Item -ItemType Directory -Path dist/signed -Force).FullName
+          $zip = Join-Path $directory $name
+          Compress-Archive -LiteralPath 'dist/Password Generator' -DestinationPath $zip
+          $sha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$zip.sha256" -Value "$sha  $name" -Encoding ascii
+          ./scripts/test_windows_bundle.ps1 -Archive $zip -RequireSignature -ExpectedVersion $env:WINDOWS_VERSION
+      - name: Upload the verified signed bundle
+        if: inputs.sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Password-Generator-Windows-x64-signed
+          path: dist/signed/*
+          if-no-files-found: error
