@@ -80,4 +80,16 @@ sudo apt install --no-install-recommends sway wtype wl-clipboard
 python -B tests/accessibility/orca_smoke.py --backend wayland
 ```
 
+## Build the Windows bundle
+
+Run these commands on Windows with x64 Python. The build uses a small Windows launcher and the official embeddable Python runtime. It keeps the files in one folder for direct launch. [Python embeddable package](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
+
+```powershell
+python -m pip install -r requirements-windows.txt
+python scripts/build_windows.py
+.\scripts\test_windows_bundle.ps1
+```
+
+Open `dist/Password Generator/Password Generator.exe` to run the build. The ZIP and SHA-256 file are in `dist`. Keep `_internal` beside the `.exe` when moving the app.
+
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
