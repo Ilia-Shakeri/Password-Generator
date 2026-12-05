@@ -1,13 +1,16 @@
 """Build the Windows x64 executable and portable download."""
 
+import argparse
 import hashlib
 from importlib.metadata import distribution, version
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sysconfig
 import tempfile
+from urllib.parse import urlsplit
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -77,12 +80,38 @@ def write_notices(bundle, runtime):
     )
 
 
+def read_options():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--certificate-thumbprint", metavar="HEX", help="Code signing certificate in CurrentUser\\My")
+    parser.add_argument("--timestamp-url", metavar="URL", help="RFC 3161 timestamp server")
+    options = parser.parse_args()
+    if bool(options.certificate_thumbprint) != bool(options.timestamp_url):
+        parser.error("Provide both --certificate-thumbprint and --timestamp-url to sign the launcher.")
+    if options.certificate_thumbprint:
+        if not re.fullmatch(r"[a-fA-F0-9]{40}", options.certificate_thumbprint):
+            parser.error("The certificate thumbprint must contain 40 hexadecimal characters.")
+        try:
+            timestamp = urlsplit(options.timestamp_url)
+            valid_timestamp_url = timestamp.scheme in {"http", "https"} and timestamp.hostname
+        except ValueError:
+            valid_timestamp_url = False
+        if not valid_timestamp_url:
+            parser.error("The timestamp server must be an HTTP or HTTPS URL.")
+    return options
+
+
 def main():
+    options = read_options()
     if sysconfig.get_platform() != "win-amd64":
         raise SystemExit("Run the bundle build with x64 Python on Windows.")
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
     if not compiler.is_file():
         raise SystemExit("The Windows .NET Framework C# compiler is missing.")
+    signtool = None
+    if options.certificate_thumbprint:
+        signtool = shutil.which("signtool.exe")
+        if signtool is None:
+            raise SystemExit("Put the Windows SDK SignTool on PATH before signing.")
 
     work = ROOT / "build" / "windows"
     dist = ROOT / "dist"
@@ -99,12 +128,19 @@ def main():
         stage = Path(folder)
         app = stage / APP_NAME
         runtime = app / "_internal"
+        launcher = app / f"{APP_NAME}.exe"
         install_runtime(runtime, work)
         subprocess.run([
             str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-            "/reference:System.Windows.Forms.dll", f"/out:{app / (APP_NAME + '.exe')}",
+            "/reference:System.Windows.Forms.dll", f"/out:{launcher}",
             str(ROOT / "packaging" / "WindowsLauncher.cs"),
         ], cwd=ROOT, check=True)
+        if signtool is not None:
+            subprocess.run([
+                signtool, "sign", "/sha1", options.certificate_thumbprint, "/fd", "SHA256",
+                "/tr", options.timestamp_url, "/td", "SHA256", str(launcher),
+            ], check=True)
+            subprocess.run([signtool, "verify", "/pa", "/tw", "/v", str(launcher)], check=True)
         write_notices(app, runtime)
 
         zipped = Path(shutil.make_archive(str(stage / DOWNLOAD_NAME), "zip", stage, APP_NAME))

@@ -141,4 +141,10 @@ Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, d
 2. Sign the launcher before it is packed. Require a valid timestamped signature on release copies.
 3. Download the signed ZIP in Edge from a fresh Windows 11 guest. Record the download and launch warnings separately.
 
-The public v1.0.0 ZIP passed the local hash, extract, launch, and close checks. Its launcher reported `NotSigned`. The same ZIP was blocked by `-RequireSignature` before launch. The [Windows download check](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml) repeats those checks on a fresh Windows Server runner. A Windows 11 desktop with SmartScreen on is needed for the warning check.
+Step 1 passed the hash, extract, launch, and close checks on Windows 11 and a fresh hosted Windows Server 2025 runner. The public v1.0.0 launcher reported `NotSigned`. The same ZIP was blocked by `-RequireSignature` before launch. [Hosted run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47519456009)
+
+Step 2 added SHA-256 signing and an RFC 3161 timestamp before packaging. SignTool verified a timestamped Microsoft binary, then signed the staged launcher with a temporary test key. Verification rejected that untrusted certificate and kept the previous ZIP. The test key was removed. The local build and launch check passed, along with all seven core tests and all nine bundled Qt tests. Version tags now build and test the bundle. Public release assets use the signed build and its signature check.
+
+Step 3 needs a publicly trusted publisher signing key and a fresh Windows 11 browser and desktop test. The current release is still v1.0.0 and unsigned. No SmartScreen result is recorded for a signed download. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+
+Code and build review **98/100 (9.8/10)**. The public signing and first-launch checks are still open.

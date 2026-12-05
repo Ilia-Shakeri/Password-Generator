@@ -1,4 +1,4 @@
-name: Windows release
+name: Windows release build check
 
 on:
   push:
@@ -8,11 +8,9 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: windows-2025
     timeout-minutes: 15
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,13 +28,3 @@ jobs:
       - name: Extract and launch the bundle
         shell: pwsh
         run: ./scripts/test_windows_bundle.ps1
-      - name: Publish the validated ZIP and checksum
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $zip = 'dist/Password-Generator-Windows-x64.zip'
-          $notes = 'Download the Windows x64 ZIP. Extract it, then open Password Generator.exe. Keep _internal next to the executable. The bundle includes Python and Qt.'
-          gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "Password Generator $tag" --notes $notes
-          exit $LASTEXITCODE

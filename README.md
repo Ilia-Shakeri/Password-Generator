@@ -6,6 +6,8 @@ A small desktop app for making passwords. It uses Qt on Linux and Windows, and T
 
 Extract the Windows x64 ZIP once, then double-click **Password Generator.exe**. Keep the `_internal` folder next to it. The bundle includes Python and Qt. [Download ZIP](https://github.com/Ilia-Shakeri/Password-Generator/releases/latest/download/Password-Generator-Windows-x64.zip) · [SHA-256](https://github.com/Ilia-Shakeri/Password-Generator/releases/latest/download/Password-Generator-Windows-x64.zip.sha256)
 
+The v1.0.0 launcher is unsigned. Windows may show a SmartScreen warning. [How SmartScreen checks downloads](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
+
 ## Run from source
 
 Use Python 3.11 or newer. The launch command is the same on each desktop.
@@ -95,5 +97,19 @@ python scripts/build_windows.py
 ```
 
 Open `dist/Password Generator/Password Generator.exe` to run the build. The ZIP and SHA-256 file are in `dist`. Keep `_internal` beside the `.exe` when moving the app.
+
+### Sign a Windows release
+
+Use a publicly trusted code signing certificate in `Cert:\CurrentUser\My` with access to its signing key. Put the Windows SDK's `signtool.exe` on `PATH`. Set `$thumbprint` to the certificate thumbprint and `$timestampUrl` to the signing provider's RFC 3161 timestamp URL. [Microsoft SignTool guide](https://learn.microsoft.com/windows/win32/seccrypto/using-signtool-to-sign-a-file)
+
+```powershell
+python scripts/build_windows.py --certificate-thumbprint $thumbprint --timestamp-url $timestampUrl
+& '.\dist\Password Generator\_internal\python.exe' -B -m unittest discover -s tests/qt -v
+.\scripts\test_windows_bundle.ps1 -RequireSignature
+```
+
+Run the checks in order. Continue after each one passes. The build signs and verifies the launcher before making the ZIP and checksum. The bundle test verifies the signature again from a fresh extract. Version tags run a build check. Publish the ZIP and checksum from the signed build on the matching release tag.
+
+Run the [Windows download check](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml) with the release tag to test the public ZIP. To check SmartScreen, use a fresh Windows 11 desktop with default protection and network access. Download the ZIP in Edge, check the checksum, and use **Extract All** in File Explorer. Double-click the `.exe` once and record what Edge and Windows each show. Keep the download's Internet zone mark in place. A new signed file can still show a reputation warning. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
