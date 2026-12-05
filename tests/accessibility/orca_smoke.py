@@ -159,7 +159,7 @@ def fixture():
     def choose(alphabet):
         return next(char for char in characters if char in alphabet)
 
-    with patch("password_generator.secrets.choice", side_effect=choose):
+    with patch("password_generator.core.secrets.choice", side_effect=choose):
         runpy.run_path(str(ROOT / "Password Generator.py"), run_name="__main__")
 
 

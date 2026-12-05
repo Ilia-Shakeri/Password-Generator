@@ -51,7 +51,7 @@ class PasswordGeneratorTests(unittest.TestCase):
             generate_password(1, lowercase=True, symbols=True)
 
     def test_draw_missing_a_group_is_retried(self):
-        with patch("password_generator.secrets.choice", side_effect="aa0b") as choice:
+        with patch("password_generator.core.secrets.choice", side_effect="aa0b") as choice:
             self.assertEqual(generate_password(2, lowercase=True, digits=True), "0b")
         self.assertEqual(choice.call_count, 4)
         for call in choice.call_args_list:

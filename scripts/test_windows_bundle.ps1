@@ -70,7 +70,10 @@ try {
         Write-Output "$attempt opened Password Generator.exe in $($timer.ElapsedMilliseconds) ms."
         $runtime = Split-Path -Parent $gui.Path
         $app = Split-Path -Parent $runtime
-        $hasLogo = Test-Path -LiteralPath (Join-Path $runtime 'app/assets/logo.png') -PathType Leaf
+        $packageLogo = Join-Path $runtime 'app/password_generator/assets/logo.png'
+        $releaseLogo = Join-Path $runtime 'app/assets/logo.png'
+        $hasLogo = (Test-Path -LiteralPath $packageLogo -PathType Leaf) -or
+                   (Test-Path -LiteralPath $releaseLogo -PathType Leaf)
         if (!(Test-Path -LiteralPath (Join-Path $app 'Third Party Notices.txt') -PathType Leaf) -or
             (($Executable -or $ExpectedVersion) -and !$hasLogo) -or
             !(Get-ChildItem -LiteralPath $runtime -Filter 'Qt6Core.dll' -Recurse) -or

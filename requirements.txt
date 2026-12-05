@@ -1,0 +1,1 @@
+PySide6-Essentials==6.12.1; sys_platform == "linux" or sys_platform == "win32"

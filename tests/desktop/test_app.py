@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from password_generator import DEFAULT_LENGTH
-from password_generator_app import PasswordGeneratorApp, main
+from password_generator.desktop.tk import PasswordGeneratorApp, main
 
 
 class DesktopTests(unittest.TestCase):
@@ -114,9 +114,9 @@ class DesktopTests(unittest.TestCase):
 
     def test_x11_helper_gets_text_through_stdin(self):
         self.app._on_x11 = True
-        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+        with patch("password_generator.desktop.tk.generate_password", return_value="aZ0!"):
             self.app.generate_button.invoke()
-        with patch("x11_clipboard.subprocess.run") as run, patch.object(
+        with patch("password_generator.desktop.x11_clipboard.subprocess.run") as run, patch.object(
             self.window, "clipboard_clear"
         ) as clear:
             self.app.copy_button.invoke()
@@ -130,13 +130,13 @@ class DesktopTests(unittest.TestCase):
 
     def test_x11_helper_failure_falls_back_to_the_desktop_clipboard(self):
         self.app._on_x11 = True
-        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+        with patch("password_generator.desktop.tk.generate_password", return_value="aZ0!"):
             self.app.generate_button.invoke()
         failures = (FileNotFoundError(), subprocess.CalledProcessError(1, "xclip"),
                     subprocess.TimeoutExpired("xclip", 2))
         for failure in failures:
             with self.subTest(failure=type(failure).__name__), patch(
-                "x11_clipboard.subprocess.run", side_effect=failure
+                "password_generator.desktop.x11_clipboard.subprocess.run", side_effect=failure
             ), patch.object(self.window, "clipboard_clear"), patch.object(
                 self.window, "clipboard_append"
             ) as append:
@@ -145,7 +145,7 @@ class DesktopTests(unittest.TestCase):
                 self.assertIn("Keep the app open", self.app.status.get())
 
     def test_revealed_selection_copy_uses_the_selected_text(self):
-        with patch("password_generator_app.generate_password", return_value="aZ0!"):
+        with patch("password_generator.desktop.tk.generate_password", return_value="aZ0!"):
             self.app.generate_button.invoke()
         self.app.show_password.set(True)
         self.app._toggle_visibility()
@@ -159,7 +159,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_random_source_failure_clears_the_result(self):
         self.app.generate_button.invoke()
-        with patch("password_generator_app.generate_password", side_effect=OSError):
+        with patch("password_generator.desktop.tk.generate_password", side_effect=OSError):
             self.app.generate_button.invoke()
         self.assertIn("Secure random source unavailable", self.app.status.get())
         self.assertTrue(self.app.copy_button.instate(["disabled"]))
@@ -183,6 +183,6 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(titles, ["Password Generator"])
 
     def test_launch_without_a_display_has_a_helpful_exit(self):
-        with patch("password_generator_app.tk.Tk", side_effect=tk.TclError):
+        with patch("password_generator.desktop.tk.tk.Tk", side_effect=tk.TclError):
             with self.assertRaisesRegex(SystemExit, "Start it in a desktop session"):
                 main()

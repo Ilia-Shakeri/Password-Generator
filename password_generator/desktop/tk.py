@@ -1,11 +1,11 @@
 """Tk desktop app for generating and copying passwords."""
 
-from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
-from password_generator import DEFAULT_LENGTH, GROUPS, MAX_LENGTH, MIN_LENGTH, generate_password, parse_length
-from x11_clipboard import copy_to_x11
+from ..core import DEFAULT_LENGTH, GROUPS, MAX_LENGTH, MIN_LENGTH, generate_password, parse_length
+from . import LOGO_PATH
+from .x11_clipboard import copy_to_x11
 
 
 class PasswordGeneratorApp:
@@ -13,7 +13,7 @@ class PasswordGeneratorApp:
         self.window = window
         self._on_x11 = window.tk.call("tk", "windowingsystem") == "x11"
         self.window.title("Password Generator")
-        self.window.iconphoto(True, tk.PhotoImage(master=window, file=Path(__file__).with_name("assets") / "logo.png"))
+        self.window.iconphoto(True, tk.PhotoImage(master=window, file=LOGO_PATH))
         self.window.columnconfigure(0, weight=1)
 
         self.length = tk.StringVar(window, value=str(DEFAULT_LENGTH))

@@ -9,7 +9,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
 
 from password_generator import DEFAULT_LENGTH
-from password_generator_qt import QtPasswordGenerator
+from password_generator.desktop.qt import QtPasswordGenerator
 
 
 class QtAppTests(unittest.TestCase):
@@ -25,9 +25,15 @@ class QtAppTests(unittest.TestCase):
 
     def test_launch_uses_the_qt_form(self):
         script = Path(__file__).resolve().parents[2] / "Password Generator.py"
-        with patch("password_generator_qt.main") as open_window:
-            runpy.run_path(str(script), run_name="__main__")
-        open_window.assert_called_once_with()
+        with self.subTest(entry="script"):
+            with patch("password_generator.desktop.qt.main") as open_window:
+                runpy.run_path(str(script), run_name="__main__")
+            open_window.assert_called_once_with()
+        with self.subTest(entry="module"):
+            with patch("password_generator.desktop.qt.main") as open_window:
+                runpy.run_module("password_generator", run_name="__main__")
+            open_window.assert_called_once_with()
+        self.assertFalse(self.window.windowIcon().isNull())
 
     def test_form_exposes_names_roles_and_states(self):
         widgets = (
@@ -80,13 +86,13 @@ class QtAppTests(unittest.TestCase):
         self.window.generate_button.click()
         self.assertEqual(self.window.status.text(), "Pick at least one character group.")
         self.window.groups["lowercase"].setChecked(True)
-        with patch("password_generator_qt.generate_password", side_effect=OSError):
+        with patch("password_generator.desktop.qt.generate_password", side_effect=OSError):
             self.window.generate_button.click()
         self.assertIn("Secure random source unavailable", self.window.status.text())
         self.assertFalse(self.window.copy_button.isEnabled())
 
     def test_masked_value_stays_out_of_the_field_and_keyboard_copy(self):
-        with patch("password_generator_qt.generate_password", return_value="aZ0!"):
+        with patch("password_generator.desktop.qt.generate_password", return_value="aZ0!"):
             self.window.generate_button.click()
         self.assertEqual(self.window.output.text(), "****")
         output = QAccessible.queryAccessibleInterface(self.window.output)
@@ -121,8 +127,8 @@ class QtAppTests(unittest.TestCase):
         def capture(event):
             sent.append((event.object(), event.message(), event.politeness()))
 
-        with patch("password_generator_qt.QAccessible.updateAccessibility", side_effect=capture), patch(
-            "password_generator_qt.generate_password", return_value="aZ0!"
+        with patch("password_generator.desktop.qt.QAccessible.updateAccessibility", side_effect=capture), patch(
+            "password_generator.desktop.qt.generate_password", return_value="aZ0!"
         ), patch.object(self.window, "_write_clipboard", side_effect=(True, True, False)):
             self.window.length_input.setText("101")
             self.window.generate_button.click()
@@ -142,10 +148,10 @@ class QtAppTests(unittest.TestCase):
         ])
 
     def test_x11_copy_and_fallback_use_the_same_status_path(self):
-        with patch("password_generator_qt.generate_password", return_value="aZ0!"):
+        with patch("password_generator.desktop.qt.generate_password", return_value="aZ0!"):
             self.window.generate_button.click()
         with patch.object(QApplication, "platformName", return_value="xcb"), patch(
-            "password_generator_qt.copy_to_x11", side_effect=(True, False)
+            "password_generator.desktop.qt.copy_to_x11", side_effect=(True, False)
         ) as keep_copy, patch.object(self.window, "_write_clipboard", return_value=True) as write:
             self.window.copy_button.click()
             keep_copy.assert_called_once_with("aZ0!")

@@ -148,3 +148,11 @@ On Windows 11 the standalone file opened in 4.1 seconds from an empty cache and 
 All 30 local tests passed. The Windows file icon was read directly from the executable. The favicon has seven sizes from 16 to 256 pixels. The screenshots use the real Windows form. The password appears as mask marks. [Windows download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml)
 
 Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10.
+
+## Repository layout cleanup
+
+The `password_generator` package groups the generator rules, desktop forms, and shared logo. Both Python launch commands use the same entry point. Windows and Linux installs use `requirements.txt`. The released v1.1.0 executable stays at the repo root and matches the published SHA-256. New builds use the updated package layout.
+
+The core, Tk, and Qt suites passed on Windows, with 30 tests total. The bundled Python passed the nine Qt tests again. The new ZIP, the new standalone build, and the existing v1.1.0 executable all opened and closed. All four Linux clipboard tests passed. Orca passed 13 speech checks each on X11 and Wayland.
+
+Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10.

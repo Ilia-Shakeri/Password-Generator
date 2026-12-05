@@ -5,7 +5,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 
-from password_generator_app import PasswordGeneratorApp
+from password_generator.desktop.tk import PasswordGeneratorApp
 
 TEST_TEXT = r'''aZ0[]{}!"'\+%&;'''
 READ_CLIPBOARD = """
@@ -24,13 +24,13 @@ import sys
 import tkinter as tk
 from unittest.mock import patch
 
-from password_generator_app import PasswordGeneratorApp
+from password_generator.desktop.tk import PasswordGeneratorApp
 
 window = tk.Tk()
 window.withdraw()
 try:
     app = PasswordGeneratorApp(window)
-    with patch('password_generator_app.generate_password', side_effect=('older test text', sys.argv[1])):
+    with patch('password_generator.desktop.tk.generate_password', side_effect=('older test text', sys.argv[1])):
         for _ in range(2):
             app.generate_button.invoke()
             app.copy_button.invoke()
@@ -43,11 +43,11 @@ QT_COPY_AND_CLOSE = """
 import sys
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from password_generator_qt import QtPasswordGenerator
+from password_generator.desktop.qt import QtPasswordGenerator
 
 app = QApplication([])
 window = QtPasswordGenerator()
-with patch('password_generator_qt.generate_password', side_effect=('older test text', sys.argv[1])):
+with patch('password_generator.desktop.qt.generate_password', side_effect=('older test text', sys.argv[1])):
     for _ in range(2):
         window.generate_button.click()
         window.copy_button.click()
@@ -63,7 +63,7 @@ class SystemClipboardTests(unittest.TestCase):
         self.addCleanup(self.window.destroy)
         self.window.withdraw()
         self.app = PasswordGeneratorApp(self.window)
-        with patch("password_generator_app.generate_password", return_value=TEST_TEXT):
+        with patch("password_generator.desktop.tk.generate_password", return_value=TEST_TEXT):
             self.app.generate_button.invoke()
 
     def test_copy_reaches_a_second_process(self):

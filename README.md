@@ -1,4 +1,4 @@
-<img src="assets/logo.png" width="96" height="96" alt="Password Generator logo">
+<img src="password_generator/assets/logo.png" width="96" height="96" alt="Password Generator logo">
 
 # Password Generator
 
@@ -37,7 +37,7 @@ cd Password-Generator
 On Windows, install the Qt Widgets package before the first run.
 
 ```sh
-python -m pip install -r requirements-windows.txt
+python -m pip install -r requirements.txt
 ```
 
 On Ubuntu 24.04, set up Qt and the X11 clipboard helper in a virtual environment.
@@ -46,16 +46,25 @@ On Ubuntu 24.04, set up Qt and the X11 clipboard helper in a virtual environment
 sudo apt install python3-venv xclip libegl1 libgl1 libx11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-desktop.txt
+python -m pip install -r requirements.txt
 ```
 
 On other desktops, run `python -m tkinter` to check for Tk.
 
-Run the whole line below. Keep the quotes around the filename in PowerShell.
-
 ```sh
-python "Password Generator.py"
+python -m password_generator
 ```
+
+The original launch command still works. Use `python "Password Generator.py"`.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| [password_generator/](password_generator/) | Password rules, desktop forms, and app artwork |
+| [tests/](tests/) | Generator, desktop, clipboard, and screen-reader checks |
+| [scripts/](scripts/) and [packaging/](packaging/) | Windows build scripts, launchers, and bundled license texts |
+| [docs/](docs/) | Screenshots and the upgrade map |
 
 ## Use
 
@@ -85,9 +94,9 @@ On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop com
 
 On Windows, Narrator reads the form labels and checkbox states. It also announces validation errors, generation, and copy feedback. Each new password starts hidden. The hidden text sent to assistive tools contains mask marks alone.
 
-See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
+See the [live Narrator check](docs/ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
-On Ubuntu, the Orca speech checks passed on X11 and native Wayland. They cover field names, checkbox states, errors, copy feedback, and the masked output. [X11 check](ROADMAP.md#linux-orca-check) · [Wayland check](ROADMAP.md#wayland-and-windows-bundle)
+On Ubuntu, the Orca speech checks passed on X11 and native Wayland. They cover field names, checkbox states, errors, copy feedback, and the masked output. [X11 check](docs/ROADMAP.md#linux-orca-check) · [Wayland check](docs/ROADMAP.md#wayland-and-windows-bundle)
 
 To repeat the Orca check on Ubuntu, use the Linux Qt setup above and run these commands. The script starts its own display, runs Orca with silent audio, and checks its speech log.
 
@@ -108,12 +117,12 @@ python -B tests/accessibility/orca_smoke.py --backend wayland
 Run these commands on Windows with x64 Python. The build uses the Windows .NET Framework compiler and the official embeddable Python runtime. [Python embeddable package](https://docs.python.org/3.14/using/windows.html#the-embeddable-package)
 
 ```powershell
-python -m pip install -r requirements-windows.txt
-python scripts/build_windows.py --version 1.1.0
+python -m pip install -r requirements.txt
+python scripts/build_windows.py
 .\scripts\test_windows_bundle.ps1 -Executable 'dist/Password Generator.exe'
 .\scripts\test_windows_bundle.ps1
 ```
 
-Find the standalone `.exe`, portable ZIP, and ZIP checksum in `dist`. The ZIP is for users who want to keep all the app files in one folder. Extract the ZIP and keep its `_internal` folder beside its own `.exe`. The project logo is in `assets/logo.png` and the multi-size Windows icon and favicon are in [favicon.ico](favicon.ico). [Hosted download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml)
+Find the standalone `.exe`, portable ZIP, and ZIP checksum in `dist`. Extract the ZIP and keep its `_internal` folder beside its own `.exe`. The launcher icon and favicon use [favicon.ico](favicon.ico). [Hosted download checks](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/windows-download.yml)
 
-See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
+See the [upgrade map](docs/ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

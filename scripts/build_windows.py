@@ -47,9 +47,11 @@ def install_runtime(runtime, work):
         shutil.copytree(package, packages / module, ignore=shutil.ignore_patterns("__pycache__", "qml"))
     app = runtime / "app"
     app.mkdir()
-    for name in ("Password Generator.py", "password_generator.py", "password_generator_qt.py", "x11_clipboard.py"):
-        shutil.copyfile(ROOT / name, app / name)
-    shutil.copytree(ROOT / "assets", app / "assets")
+    shutil.copyfile(ROOT / "Password Generator.py", app / "Password Generator.py")
+    shutil.copytree(
+        ROOT / "password_generator", app / "password_generator",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
 
 
 def write_notices(bundle, runtime):
