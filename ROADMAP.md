@@ -147,4 +147,6 @@ Step 2 added SHA-256 signing and an RFC 3161 timestamp before packaging. SignToo
 
 Step 3 needs a publicly trusted publisher signing key and a fresh Windows 11 browser and desktop test. The current release is still v1.0.0 and unsigned. No SmartScreen result is recorded for a signed download. [SmartScreen rules](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
+The public download check also runs on a fresh hosted Windows 11 Arm machine, where Windows runs the x64 launcher under emulation. The hosted jobs use a scripted download and launch. The SmartScreen check uses Edge and File Explorer.
+
 Code and build review **98/100 (9.8/10)**. The public signing and first-launch checks are still open.
