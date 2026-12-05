@@ -116,12 +116,12 @@ class DesktopTests(unittest.TestCase):
         self.app._on_x11 = True
         with patch("password_generator_app.generate_password", return_value="aZ0!"):
             self.app.generate_button.invoke()
-        with patch("password_generator_app.subprocess.run") as run, patch.object(
+        with patch("x11_clipboard.subprocess.run") as run, patch.object(
             self.window, "clipboard_clear"
         ) as clear:
             self.app.copy_button.invoke()
         run.assert_called_once_with(
-            ["xclip", "-display", self.window.winfo_screen(), "-selection", "clipboard", "-in"],
+            ["xclip", "-selection", "clipboard", "-in", "-display", self.window.winfo_screen()],
             input=b"aZ0!", stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             start_new_session=True, check=True, timeout=2,
         )
@@ -136,7 +136,7 @@ class DesktopTests(unittest.TestCase):
                     subprocess.TimeoutExpired("xclip", 2))
         for failure in failures:
             with self.subTest(failure=type(failure).__name__), patch(
-                "password_generator_app.subprocess.run", side_effect=failure
+                "x11_clipboard.subprocess.run", side_effect=failure
             ), patch.object(self.window, "clipboard_clear"), patch.object(
                 self.window, "clipboard_append"
             ) as append:
@@ -178,7 +178,7 @@ class LaunchTests(unittest.TestCase):
             finally:
                 window.destroy()
 
-        with patch("sys.platform", "linux"), patch.object(tk.Tk, "mainloop", inspect_window):
+        with patch("sys.platform", "darwin"), patch.object(tk.Tk, "mainloop", inspect_window):
             runpy.run_path(str(script), run_name="__main__")
         self.assertEqual(titles, ["Password Generator"])
 

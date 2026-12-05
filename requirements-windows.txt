@@ -1,1 +1,1 @@
-PySide6-Essentials==6.12.1
+-r requirements-desktop.txt

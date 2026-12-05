@@ -1,4 +1,4 @@
-"""Windows desktop form with controls exposed through UI Automation."""
+"""Accessible desktop form for Linux and Windows."""
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent, QKeySequence
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from password_generator import DEFAULT_LENGTH, GROUPS, generate_password, parse_length
+from x11_clipboard import copy_to_x11
 
 
 class PasswordOutput(QLineEdit):
@@ -44,7 +45,7 @@ class PasswordOutput(QLineEdit):
         menu.deleteLater()
 
 
-class WindowsPasswordGenerator(QWidget):
+class QtPasswordGenerator(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Password Generator")
@@ -164,6 +165,11 @@ class WindowsPasswordGenerator(QWidget):
         return clipboard.text() == text
 
     def _copy_text(self, text: str, success_message: str):
+        if QApplication.platformName() == "xcb":
+            if copy_to_x11(text):
+                self._set_status(success_message)
+                return
+            success_message = "Copied. Keep the app open until you paste."
         if self._write_clipboard(text):
             self._set_status(success_message)
         else:
@@ -172,6 +178,6 @@ class WindowsPasswordGenerator(QWidget):
 
 def main():
     app = QApplication([])
-    window = WindowsPasswordGenerator()
+    window = QtPasswordGenerator()
     window.show()
     app.exec()

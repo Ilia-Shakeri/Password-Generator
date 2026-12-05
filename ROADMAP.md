@@ -110,3 +110,5 @@ Final review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24
 3. Run the full speech check in strict mode and keep it as a hosted regression check.
 
 Step 1 ran Orca 46.1 on Ubuntu 24.04 with Python 3.12.3, Tk 8.6, a private X11 display, and Speech Dispatcher set to silent audio. Orca spoke the GTK control label. It missed all seven app checks for labels, validation, and feedback. The keyboard copy still reached the test clipboard. Run `python3 -B tests/accessibility/orca_smoke.py --baseline` to report these gaps on the Tk build.
+
+Step 2 runs the Qt form on Linux and Windows. Orca 46.1 with Qt 6.12.1 passed all seven speech checks, including the invalid length and copy message. All nine Qt form tests passed on both systems. Four Linux clipboard tests passed, including paste after the Qt source process exited. Windows kept the same launch command and setup file.

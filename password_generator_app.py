@@ -1,10 +1,10 @@
 """Tk desktop app for generating and copying passwords."""
 
-import subprocess
 import tkinter as tk
 from tkinter import ttk
 
 from password_generator import DEFAULT_LENGTH, GROUPS, MAX_LENGTH, MIN_LENGTH, generate_password, parse_length
+from x11_clipboard import copy_to_x11
 
 
 class PasswordGeneratorApp:
@@ -117,17 +117,10 @@ class PasswordGeneratorApp:
         if not text:
             return
         if self._on_x11:
-            try:
-                subprocess.run(
-                    ["xclip", "-display", self.window.winfo_screen(), "-selection", "clipboard", "-in"],
-                    input=text.encode("utf-8"), stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL, start_new_session=True, check=True, timeout=2,
-                )
-            except (OSError, subprocess.SubprocessError):
-                success_message = "Copied. Keep the app open until you paste."
-            else:
+            if copy_to_x11(text, self.window.winfo_screen()):
                 self.status.set(success_message)
                 return
+            success_message = "Copied. Keep the app open until you paste."
         try:
             self.window.clipboard_clear()
             self.window.clipboard_append(text)

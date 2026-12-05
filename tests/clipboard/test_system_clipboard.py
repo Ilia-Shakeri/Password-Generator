@@ -39,19 +39,20 @@ try:
 finally:
     window.destroy()
 """
-WINDOWS_COPY_AND_CLOSE = """
+QT_COPY_AND_CLOSE = """
 import sys
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication
-from password_generator_windows import WindowsPasswordGenerator
+from password_generator_qt import QtPasswordGenerator
 
 app = QApplication([])
-window = WindowsPasswordGenerator()
-with patch('password_generator_windows.generate_password', return_value=sys.argv[1]):
-    window.generate_button.click()
-    window.copy_button.click()
-if window.status.text() != 'Password copied.':
-    raise SystemExit(window.status.text())
+window = QtPasswordGenerator()
+with patch('password_generator_qt.generate_password', side_effect=('older test text', sys.argv[1])):
+    for _ in range(2):
+        window.generate_button.click()
+        window.copy_button.click()
+        if window.status.text() != 'Password copied.':
+            raise SystemExit(window.status.text())
 window.close()
 """
 
@@ -99,8 +100,8 @@ class SystemClipboardTests(unittest.TestCase):
         subprocess.run([sys.executable, "-B", "-c", COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
         subprocess.run([sys.executable, "-B", "-c", READ_CLIPBOARD, TEST_TEXT], check=True, timeout=10)
 
-    @unittest.skipUnless(sys.platform == "win32", "Windows clipboard ownership test")
-    def test_windows_form_copy_survives_app_exit(self):
+    @unittest.skipUnless(sys.platform in ("linux", "win32"), "Qt clipboard ownership test")
+    def test_qt_form_copy_survives_app_exit(self):
         self.addCleanup(self.window.clipboard_clear)
-        subprocess.run([sys.executable, "-B", "-c", WINDOWS_COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
+        subprocess.run([sys.executable, "-B", "-c", QT_COPY_AND_CLOSE, TEST_TEXT], check=True, timeout=10)
         subprocess.run([sys.executable, "-B", "-c", READ_CLIPBOARD, TEST_TEXT], check=True, timeout=10)

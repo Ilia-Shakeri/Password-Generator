@@ -70,11 +70,14 @@ def read_log(path):
     return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
 
 
-def heard(path, phrase, offset=0, timeout=4):
+def speech_lines(path):
+    return [line.partition("SPEECH OUTPUT:")[2] for line in read_log(path).splitlines() if "SPEECH OUTPUT:" in line]
+
+
+def heard(path, phrase, timeout):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if any(phrase.casefold() in line.casefold()
-               for line in read_log(path)[offset:].splitlines() if "SPEECH OUTPUT:" in line):
+        if any(phrase.casefold() in line.casefold() for line in speech_lines(path)):
             return True
         time.sleep(0.1)
     return False
@@ -86,46 +89,49 @@ def fixture():
         runpy.run_path(str(ROOT / "Password Generator.py"), run_name="__main__")
 
 
-def check_app(speech_log, service_log):
-    results = {}
-    offset = len(read_log(speech_log))
+def drive_app(service_log):
     with launch(sys.executable, "-B", __file__, "--fixture", log=service_log):
         activate("Password Generator")
-        results["length label"] = heard(speech_log, "Password length", offset)
-
-        offset = len(read_log(speech_log))
+        time.sleep(0.6)
         keys("Tab")
-        results["group label"] = heard(speech_log, "Lowercase", offset)
+        time.sleep(0.4)
         keys("Shift+Tab")
-
         set_length("101")
-        offset = len(read_log(speech_log))
         keys("Return")
-        results["length error"] = heard(speech_log, "Enter a whole number from 1 to 100", offset)
-
+        time.sleep(0.5)
         set_length("20")
-        offset = len(read_log(speech_log))
         keys("Return")
-        results["generation feedback"] = heard(speech_log, "Password generated", offset)
-
-        keys("Tab", "Tab", "Tab", "Tab")
-        offset = len(read_log(speech_log))
-        keys("Tab")
-        results["output label"] = heard(speech_log, "Generated password", offset)
-
-        keys("Tab", "Tab")
-        offset = len(read_log(speech_log))
-        keys("Tab")
-        results["copy label"] = heard(speech_log, "Copy to Clipboard", offset)
-        offset = len(read_log(speech_log))
+        time.sleep(0.5)
+        for _ in range(8):
+            keys("Tab")
+            time.sleep(0.3)
         keys("space")
-        results["copy feedback"] = heard(speech_log, "Password copied", offset)
+        time.sleep(0.5)
         if run("xclip", "-selection", "clipboard", "-out") != FIXTURE:
             raise RuntimeError("The keyboard copy did not reach the test clipboard.")
 
-    for line in read_log(speech_log).splitlines():
-        if "SPEECH OUTPUT:" in line and "OnlyTest" in line:
-            raise RuntimeError("Orca exposed the hidden test password.")
+
+def check_speech(speech_log):
+    # Orca can buffer the last phrase until shutdown.
+    lines = speech_lines(speech_log)
+    if any("onlytest" in line.casefold() for line in lines):
+        raise RuntimeError("Orca exposed the hidden test password.")
+    checks = (
+        ("length label", "Password length"),
+        ("group label", "Lowercase check box checked"),
+        ("length error", "Enter a whole number from 1 to 100"),
+        ("generation feedback", "Password generated"),
+        ("output label", "Generated password"),
+        ("copy label", "Copy to Clipboard"),
+        ("copy feedback", "Password copied"),
+    )
+    results = {}
+    start = 0
+    for name, phrase in checks:
+        match = next((index for index in range(start, len(lines)) if phrase.casefold() in lines[index].casefold()), None)
+        results[name] = match is not None
+        if match is not None:
+            start = match + 1
     return results
 
 
@@ -169,15 +175,19 @@ def smoke(baseline):
                         if not heard(speech_log, CONTROL, timeout=10):
                             raise RuntimeError("Orca did not read the GTK control label.")
                     print("PASS: Orca read the GTK control label.")
-                    results = check_app(speech_log, service_log)
+                    drive_app(service_log)
         except (RuntimeError, subprocess.SubprocessError):
             print(read_log(service_path)[-4000:], file=sys.stderr)
             print(read_log(speech_log)[-5500:], file=sys.stderr)
             raise
 
+        results = check_speech(speech_log)
         for name, spoken in results.items():
             print(f"{'PASS' if spoken else 'MISS'}: {name}")
         if not baseline and not all(results.values()):
+            evidence = [line for line in read_log(speech_log).splitlines()
+                        if "SPEECH OUTPUT:" in line or "object:announcement" in line]
+            print("\n".join(line for line in evidence[-38:] if "OnlyTest" not in line), file=sys.stderr)
             raise SystemExit("Orca missed required form speech.")
 
 

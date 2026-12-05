@@ -1,6 +1,6 @@
 # Password Generator
 
-A small desktop app for making passwords. It uses Qt on Windows and Tk on other desktops.
+A small desktop app for making passwords. It uses Qt on Linux and Windows, and Tk on other desktops.
 
 ## Run
 
@@ -17,7 +17,18 @@ On Windows, install the Qt Widgets package before the first run.
 python -m pip install -r requirements-windows.txt
 ```
 
-On other desktops, run `python -m tkinter` to check for Tk. On Debian or Ubuntu, install `python3-tk` if Tk is missing.
+On Ubuntu 24.04, set up Qt and the X11 clipboard helper in a virtual environment.
+
+```sh
+sudo apt install python3-venv xclip libegl1 libgl1 libx11-xcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-desktop.txt
+```
+
+On other desktops, run `python -m tkinter` to check for Tk.
+
+Run the whole line below. Keep the quotes around the filename in PowerShell.
 
 ```sh
 python "Password Generator.py"
@@ -43,7 +54,7 @@ python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests/desktop -v
 ```
 
-On Windows, also run `python -B -m unittest discover -s tests/windows -v` after installing `requirements-windows.txt`.
+On Linux and Windows, also run `python -B -m unittest discover -s tests/qt -v` after installing the Qt package. Install `python3-tk` on Ubuntu to run the Tk checks.
 
 On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits.
 
@@ -53,6 +64,6 @@ On Windows, Narrator reads the form labels and checkbox states. It also announce
 
 See the [live Narrator check](ROADMAP.md#windows-narrator-check) for the test setup and speech results.
 
-- [Linux Orca with Tk]: Misses form labels, errors, and copy feedback. The spoken-use test fails. [Orca test notes](ROADMAP.md#linux-orca-fix-steps)
+On Linux, the Qt form exposes labels, checkbox states, and status messages to Orca through AT-SPI. [Orca test notes](ROADMAP.md#linux-orca-fix-steps)
 
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).
