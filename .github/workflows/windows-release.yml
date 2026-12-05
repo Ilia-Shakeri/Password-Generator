@@ -1,0 +1,42 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install the desktop package
+        run: python -m pip install -r requirements-windows.txt
+      - name: Build the Windows bundle
+        run: python -B scripts/build_windows.py
+      - name: Test the bundled Python and Qt
+        shell: pwsh
+        run: '& "./dist/Password Generator/_internal/python.exe" -B -m unittest discover -s tests/qt -v'
+      - name: Extract and launch the bundle
+        shell: pwsh
+        run: ./scripts/test_windows_bundle.ps1
+      - name: Publish the validated ZIP and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zip = 'dist/Password-Generator-Windows-x64.zip'
+          $notes = 'Download the Windows x64 ZIP. Extract it, then open Password Generator.exe. Keep _internal next to the executable. The bundle includes Python and Qt.'
+          gh release create $tag $zip "$zip.sha256" --repo $env:GITHUB_REPOSITORY --verify-tag --title "Password Generator $tag" --notes $notes
+          exit $LASTEXITCODE
