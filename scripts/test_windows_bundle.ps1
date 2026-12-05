@@ -73,5 +73,15 @@ try {
     if (!$resolved.StartsWith($parent + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'The test folder leaves the build folder.'
     }
-    Remove-Item -LiteralPath $resolved -Recurse -Force
+    for ($attempt = 1; $attempt -le 20; $attempt++) {
+        try {
+            Remove-Item -LiteralPath $resolved -Recurse -Force
+            break
+        } catch [System.UnauthorizedAccessException], [System.IO.IOException] {
+            if ($attempt -eq 20) {
+                throw
+            }
+            Start-Sleep -Milliseconds 500
+        }
+    }
 }
