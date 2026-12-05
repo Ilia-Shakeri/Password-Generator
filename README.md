@@ -34,4 +34,10 @@ python -B -m unittest discover -s tests/desktop -v
 
 On Linux without a desktop, install `xauth` and `xvfb`, then run the desktop command with `xvfb-run -a` in front. [GitHub Actions](https://github.com/Ilia-Shakeri/Password-Generator/actions/workflows/tests.yml) runs both suites on Windows and Ubuntu with Python 3.11 and 3.14. It also runs `python -B -m unittest discover -s tests/clipboard -v` in a test session because that suite replaces clipboard contents. The X11 check needs `xclip` and tests paste after the app exits.
 
+## Screen reader
+
+- [Windows Narrator with Tk 8.6.15]: Reads the window title but misses form labels and status messages. The form fails the spoken-use check.
+
+See the [screen-reader test notes](ROADMAP.md#screen-reader-test) for the test setup and steps.
+
 See the [upgrade map](ROADMAP.md) for the review and step checks. Code is under the [MIT License](LICENSE).

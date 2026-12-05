@@ -62,4 +62,19 @@ The desktop score reflects the X11 clipboard limit after close and the lack of s
 1. Keep the X11 copy alive after the app exits. Test the helper and fallback, then have a second process read the last copy after the app exits.
 2. Test keyboard navigation and announcements with a screen reader. Record what it reads, where it fails, and how to repeat the check.
 
-The X11 app now hands clipboard ownership to `xclip` when available. Local tests cover the helper call and fallback. The Ubuntu workflow checks the latest copy after the source process exits.
+The X11 app now hands clipboard ownership to `xclip` when available. Nineteen local tests passed. All four hosted jobs passed for `b3ced1f`. Both Ubuntu jobs ran the X11 test on a fresh Xvfb display. The source process made two copies and exited. A new process read the second copy. [Hosted run](https://github.com/Ilia-Shakeri/Password-Generator/actions/runs/47491322878)
+
+## Screen reader test
+
+Tested Windows Narrator on Windows 11 build 26200 with Python 3.14.5 and Tk 8.6.15. The app used a fixed test password and stubbed writes to the system clipboard. The hosted suite tested real paste as a separate check.
+
+1. Start Narrator and open the app. Use Narrator key + T to read the title. Narrator spoke the test window title.
+2. Tab from the length field to a character group. Use Narrator key + Tab to read focus and Narrator key + Alt + X to open Speech recap. Visual focus moved. Narrator reported a pane. The Windows access tree showed the form as unnamed panes.
+3. Submit a bad length, generate with a valid length, and use Copy. The app showed each status. Speech recap omitted the error and both success messages. [Narrator keys](https://support.microsoft.com/en-gb/accessibility/windows/narrator/appendix-b-narrator-keyboard-commands-and-touch-gestures)
+
+- [Form controls]: Narrator misses names, roles, and states. A spoken-use flow fails.
+- [Status line]: Narrator misses generate, copy, and length feedback. The user cannot hear the result.
+
+This test covers Narrator with Tk 8.6.15. Tk 9.1 adds screen-reader hooks. That runtime and other screen readers still need a live check. [Tk 9.1 release notes](https://www.tcl-lang.org/software/tcltk/9.1.html)
+
+Follow-up score **96/100 (9.6/10)**. Generator 35/35, desktop 27/30, tests 24/25, docs 10/10. The desktop score reflects the Narrator failure. The Linux test score still reflects use of a virtual display.
