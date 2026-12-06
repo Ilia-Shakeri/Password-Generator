@@ -151,8 +151,12 @@ Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, d
 
 ## Repository layout cleanup
 
-The `password_generator` package groups the generator rules, desktop forms, and shared logo. Both Python launch commands use the same entry point. Windows and Linux installs use `requirements.txt`. The released v1.1.0 executable stays at the repo root and matches the published SHA-256. New builds use the updated package layout.
+The `password_generator` package groups the generator rules, desktop forms, and shared logo. Both Python launch commands use the same entry point. Windows and Linux installs use `requirements.txt`. During the cleanup, the v1.1.0 executable at the repo root matched the published SHA-256.
 
 The core, Tk, and Qt suites passed on Windows, with 30 tests total. The bundled Python passed the nine Qt tests again. The new ZIP, the new standalone build, and the existing v1.1.0 executable all opened and closed. All four Linux clipboard tests passed. Orca passed 13 speech checks each on X11 and Wayland.
 
 Review score **98/100 (9.8/10)**. Generator 35/35, desktop 29/30, tests 24/25, docs 10/10.
+
+## Windows v1.1.1
+
+The standalone x64 executable was rebuilt from the new package layout. It stays unsigned. The repo root and release use the same executable, and the README links to the versioned download and SHA-256 file. On Windows, the 30 source tests and nine bundled Qt tests passed. The standalone build passed first and cached launches. [Windows v1.1.1](https://github.com/Ilia-Shakeri/Password-Generator/releases/tag/v1.1.1)

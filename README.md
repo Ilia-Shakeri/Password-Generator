@@ -6,16 +6,16 @@ A small desktop app for making passwords. It uses Qt on Linux and Windows, and T
 
 ## Windows download
 
-**[Download Password Generator v1.1.0 for Windows x64](https://github.com/Ilia-Shakeri/Password-Generator/releases/download/v1.1.0/Password-Generator.exe)** · [SHA-256 checksum](https://github.com/Ilia-Shakeri/Password-Generator/releases/download/v1.1.0/Password-Generator.exe.sha256)
+**[Download Password Generator v1.1.1 for Windows x64](https://github.com/Ilia-Shakeri/Password-Generator/releases/download/v1.1.1/Password-Generator.exe)** · [SHA-256 checksum](https://github.com/Ilia-Shakeri/Password-Generator/releases/download/v1.1.1/Password-Generator.exe.sha256)
 
 Double-click the downloaded `.exe`. It includes Python and Qt. First launch extracts the app files under `%LOCALAPPDATA%\Password Generator\bundles`. Later launches reuse them. The file is 86.2 MiB.
 
 The download is unsigned. Windows may show a SmartScreen warning. [How SmartScreen checks downloads](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation)
 
-SHA-256 for the Windows v1.1.0 `.exe`
+SHA-256 for the Windows v1.1.1 `.exe`
 
 ```text
-13b34ee91a2290a3da4e7140fcf590d77454d63f525a3699e6695a697fa3c601
+8d5e63a6c782c7fb0946f3e6de5c5c6a1691e83ada944df1cec434c5a9e05ce5
 ```
 
 ## Screenshots
